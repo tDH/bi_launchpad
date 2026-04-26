@@ -1,0 +1,102 @@
+# Data model
+
+**Purpose:** every table the Launchpad reads or writes, and who owns each.
+**Status:** approved.
+**Last reviewed:** 2026-04-26.
+
+Tables fall into three groups:
+
+- **Synced from Fabric** — refreshed nightly, treated as read-only by the app.
+- **Curated by us** — small, hand-edited reference/metadata tables.
+- **Logging** — written by the backend on user activity. See [`logging-and-rollup.md`](logging-and-rollup.md) for full detail.
+
+## Synced from Fabric (nightly)
+
+### `catalog_sync`
+
+A flat row per report in any approved workspace. Overwritten each night by the Fabric pipeline.
+
+| column | type | notes |
+|---|---|---|
+| `workspace_id` | `uniqueidentifier` | Fabric workspace GUID |
+| `workspace_name` | `nvarchar` | display name |
+| `app_url` | `nvarchar` | deep link to the published Power BI App home |
+| `report_id` | `uniqueidentifier` | |
+| `report_name` | `nvarchar` | |
+| `report_url` | `nvarchar` | direct link to the report inside the app |
+| `last_refresh_at` | `datetime2` | from Fabric refresh history |
+| `last_refresh_status` | `varchar` | `Completed` / `Failed` / `Unknown` |
+| `synced_at` | `datetime2` | row write time |
+
+**Rule:** the Fabric pipeline only includes workspaces whose `workspace_id` exists in `domain_metadata` with `approved = 1` AND that have a published Power BI App.
+
+## Curated metadata (you maintain)
+
+### `domain_metadata`
+
+One row per approved workspace.
+
+| column | type | notes |
+|---|---|---|
+| `workspace_id` | `uniqueidentifier` (PK) | |
+| `approved` | `bit` | only `1` rows are visible in the Launchpad |
+| `summary` | `nvarchar(max)` | shown in the banner subtitle |
+| `banner_image_url` | `nvarchar` | branding image / gradient fallback |
+| `docs_url` | `nvarchar` | base URL for the workspace's section of the docs page; per-report "see all videos" deep-links use `${docs_url}?report=<report_id>` |
+
+### `report_metadata`
+
+One row per curated report. Holds the human-authored fields Fabric can't give us reliably.
+
+| column | type | notes |
+|---|---|---|
+| `report_id` | `uniqueidentifier` (PK, FK → `catalog_sync.report_id`) | |
+| `summary` | `nvarchar(max)` | one- or two-line description shown in the report row on the domain page |
+| `documentation_url` | `nvarchar` | the per-report "Documentation →" link on the row; nullable (link hidden if NULL) |
+
+A report appears in the Launchpad even if its `report_metadata` row is missing — summary and doc link just render empty. This keeps the Fabric sync independent of curation backlog.
+
+### `lineage_sources` (extensible reference table)
+
+| column | type | notes |
+|---|---|---|
+| `id` | `int` (PK) | |
+| `name` | `varchar` | e.g. `CMR`, `ERP`, `Sitewatch`, `Unknown` |
+| `icon_url` | `nvarchar` | small icon shown next to the report name |
+| `display_order` | `int` | controls left-to-right rendering on the row |
+
+### `report_lineage` (many-to-many)
+
+| column | type |
+|---|---|
+| `report_id` | `uniqueidentifier` (FK → `catalog_sync.report_id`) |
+| `lineage_source_id` | `int` (FK → `lineage_sources.id`) |
+
+A single report can carry multiple lineage tags (e.g. `CMR + ERP`). The set is editable over time as upstream data changes.
+
+### `report_videos`
+
+| column | type | notes |
+|---|---|---|
+| `id` | `int` (PK) | |
+| `report_id` | `uniqueidentifier` (FK) | |
+| `title` | `nvarchar` | |
+| `embed_url` | `nvarchar` | SharePoint Stream embed URL |
+| `display_order` | `int` | top 5 by order are shown inline; rest live on the docs page |
+
+## Logging
+
+See [`logging-and-rollup.md`](logging-and-rollup.md). Two tables:
+
+- `log_events_daily` — raw events; truncated weekly.
+- `log_events_archive` — one row per `(user, workspace, week_start_date)`; grows forever.
+
+## Editing curated metadata
+
+For now: T-SQL against the Fabric SQL endpoint. An in-app admin UI is **deferred** ([see `secondary-pages.md`](secondary-pages.md)). When curation volume grows, revisit.
+
+## Related pages
+
+- [`architecture.md`](architecture.md) — where these tables sit
+- [`logging-and-rollup.md`](logging-and-rollup.md) — log table detail
+- [`home-page.md`](home-page.md), [`domain-page.md`](domain-page.md) — how each table is consumed

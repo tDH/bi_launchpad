@@ -1,8 +1,8 @@
 # Security & IT
 
 **Purpose:** the one-page summary to send IT review. Designed so a competent reviewer says "fine" without back-and-forth.
-**Status:** approved.
-**Last reviewed:** 2026-04-26.
+**Status:** shipped (iter 1).
+**Last reviewed:** 2026-04-27.
 
 ## Hosting topology
 
@@ -56,6 +56,13 @@ A clean three-tier separation:
 - The frontend is *as risky as any static intranet page* — no secrets, no runtime.
 - The only piece that can do anything sensitive is the backend, which lives behind your existing perimeter.
 - The only "modern stack" concern (npm supply chain) has standard, well-understood mitigations they can verify in CI.
+
+## Implementation pointers
+
+- Session middleware + cookie flags: [`api/src/abi_launchpad/main.py`](../../api/src/abi_launchpad/main.py)
+- CSP/HSTS/nosniff middleware: [`api/src/abi_launchpad/middleware/security_headers.py`](../../api/src/abi_launchpad/middleware/security_headers.py)
+- Rate limiter: [`api/src/abi_launchpad/limits.py`](../../api/src/abi_launchpad/limits.py)
+- ADR for security knobs: [`decisions/2026-04-27-rate-limit-and-csp.md`](decisions/2026-04-27-rate-limit-and-csp.md)
 
 ## Related pages
 

@@ -29,6 +29,7 @@ Short ADRs in [`decisions/`](decisions/) capture *why* a choice was made. They a
 | Date | Decision |
 |---|---|
 | 2026-04-26 | [Stack choice — React+Vite + FastAPI](decisions/2026-04-26-stack-choice.md) |
+| 2026-04-27 | [Rate limit + CSP/HSTS knobs shipped in iter 1](decisions/2026-04-27-rate-limit-and-csp.md) |
 
 ## Page template
 

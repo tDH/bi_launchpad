@@ -1,8 +1,8 @@
 # Data model
 
 **Purpose:** every table the Launchpad reads or writes, and who owns each.
-**Status:** approved.
-**Last reviewed:** 2026-04-26.
+**Status:** shipped (iter 1).
+**Last reviewed:** 2026-04-27.
 
 Tables fall into three groups:
 
@@ -94,6 +94,12 @@ See [`logging-and-rollup.md`](logging-and-rollup.md). Two tables:
 ## Editing curated metadata
 
 For now: T-SQL against the Fabric SQL endpoint. An in-app admin UI is **deferred** ([see `secondary-pages.md`](secondary-pages.md)). When curation volume grows, revisit.
+
+## Implementation pointers
+
+- ORM models: [`api/src/abi_launchpad/models.py`](../../api/src/abi_launchpad/models.py)
+- Alembic migrations: [`api/migrations/versions/`](../../api/migrations/versions/)
+- Fabric sync row builder: [`fabric/sync_catalog.py`](../../fabric/sync_catalog.py)
 
 ## Related pages
 

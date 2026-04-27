@@ -1,8 +1,8 @@
 # Domain page
 
 **Purpose:** the per-workspace entry point. Surfaces refresh status, lineage, and training videos before launching the user into Power BI.
-**Status:** approved (structure). Style polish deferred.
-**Last reviewed:** 2026-04-26.
+**Status:** shipped (iter 1). Style polish deferred.
+**Last reviewed:** 2026-04-27.
 
 One domain page = one Fabric workspace. URL: `/domain/<workspace_id>`.
 
@@ -63,6 +63,12 @@ This makes it visually obvious why the user landed here without making them re-f
 
 - Should the inline video player be a full-width modal/lightbox, or always render in the right rail? Defer to style polish.
 - When a report has many lineage chips (5+), do we wrap or scroll? Defer to style polish.
+
+## Implementation pointers
+
+- Page component: [`web/src/pages/DomainPage.tsx`](../../web/src/pages/DomainPage.tsx)
+- Domain endpoint + repository: [`api/src/abi_launchpad/routers/domain.py`](../../api/src/abi_launchpad/routers/domain.py), [`api/src/abi_launchpad/repositories/domain.py`](../../api/src/abi_launchpad/repositories/domain.py)
+- Launch redirect + log: [`api/src/abi_launchpad/routers/launch.py`](../../api/src/abi_launchpad/routers/launch.py)
 
 ## Related pages
 

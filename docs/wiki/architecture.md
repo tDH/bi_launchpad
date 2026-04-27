@@ -1,8 +1,8 @@
 # Architecture
 
 **Purpose:** describes the runtime topology and how requests flow through the system.
-**Status:** approved.
-**Last reviewed:** 2026-04-26.
+**Status:** shipped (iter 1).
+**Last reviewed:** 2026-04-27.
 
 ## Three deployable units
 
@@ -57,6 +57,15 @@ Tokens never reach JavaScript; an XSS bug cannot exfiltrate Fabric access.
 - Static SPA = trivial to host on existing intranet infrastructure ("no runtime on the frontend host" is the IT-friendly framing).
 - Small FastAPI backend = the *only* tier with secrets. Reduces blast radius.
 - Fabric for storage = the team already has access patterns and entitlements there; no net-new database to manage.
+
+## Implementation pointers
+
+- App factory: [`api/src/abi_launchpad/main.py`](../../api/src/abi_launchpad/main.py)
+- Auth helpers: [`api/src/abi_launchpad/auth/`](../../api/src/abi_launchpad/auth/)
+- Routers: [`api/src/abi_launchpad/routers/`](../../api/src/abi_launchpad/routers/)
+- Frontend entry: [`web/src/main.tsx`](../../web/src/main.tsx), [`web/src/App.tsx`](../../web/src/App.tsx)
+- Rollup job: [`api/src/abi_launchpad/jobs/rollup.py`](../../api/src/abi_launchpad/jobs/rollup.py)
+- Fabric sync: [`fabric/sync_catalog.py`](../../fabric/sync_catalog.py)
 
 ## Related pages
 

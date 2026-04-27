@@ -1,8 +1,8 @@
 # Logging & weekly rollup
 
 **Purpose:** capture how users move through the Launchpad, in a way that survives JS-disabled or scripted clients.
-**Status:** approved.
-**Last reviewed:** 2026-04-26.
+**Status:** shipped (iter 1).
+**Last reviewed:** 2026-04-27.
 
 ## Two events
 
@@ -100,6 +100,14 @@ A 14-day window always lives entirely within `log_events_daily` (rollup happens 
 ## Open questions
 
 - If the rollup ever fails, do we retry automatically or alert? Default: log the failure and surface to ops; do not retry blindly (idempotency is fine since archive PK would conflict).
+
+## Implementation pointers
+
+- Log endpoint: [`api/src/abi_launchpad/routers/log.py`](../../api/src/abi_launchpad/routers/log.py) (rate limited 60/min)
+- Launch endpoint: [`api/src/abi_launchpad/routers/launch.py`](../../api/src/abi_launchpad/routers/launch.py)
+- Top-10 query: [`api/src/abi_launchpad/repositories/logs.py`](../../api/src/abi_launchpad/repositories/logs.py)
+- Rollup job: [`api/src/abi_launchpad/jobs/rollup.py`](../../api/src/abi_launchpad/jobs/rollup.py)
+- Scheduler wiring: [`api/src/abi_launchpad/main.py`](../../api/src/abi_launchpad/main.py) (`_start_scheduler`)
 
 ## Related pages
 

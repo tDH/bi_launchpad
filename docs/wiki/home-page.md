@@ -1,8 +1,8 @@
 # Home page
 
 **Purpose:** the catalog-centric landing page. Users find a report (by search or top-10), then click through to its domain page.
-**Status:** approved.
-**Last reviewed:** 2026-04-26.
+**Status:** shipped (iter 1).
+**Last reviewed:** 2026-04-27.
 
 ## Layout (top to bottom)
 
@@ -55,6 +55,13 @@
 
 - Should the catalog be virtualised once it grows past ~500 rows? Not needed for ~120; revisit at scale.
 - Empty state copy when search returns zero matches? Default to "No reports match — try fewer words" for now.
+
+## Implementation pointers
+
+- Page component: [`web/src/pages/HomePage.tsx`](../../web/src/pages/HomePage.tsx)
+- Catalog endpoint: [`api/src/abi_launchpad/routers/catalog.py`](../../api/src/abi_launchpad/routers/catalog.py)
+- Top-10 endpoint: [`api/src/abi_launchpad/routers/me.py`](../../api/src/abi_launchpad/routers/me.py)
+- Log endpoint: [`api/src/abi_launchpad/routers/log.py`](../../api/src/abi_launchpad/routers/log.py)
 
 ## Related pages
 

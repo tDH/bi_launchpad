@@ -4,6 +4,7 @@ from slowapi import _rate_limit_exceeded_handler
 from starlette.middleware.sessions import SessionMiddleware
 
 from abi_launchpad.limits import limiter
+from abi_launchpad.middleware.security_headers import SecurityHeadersMiddleware
 from abi_launchpad.routers import auth, catalog, domain, launch, log, me
 from abi_launchpad.settings import get_settings
 
@@ -15,6 +16,7 @@ def create_app() -> FastAPI:
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+    app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(
         SessionMiddleware,
         secret_key=settings.session_secret.get_secret_value(),

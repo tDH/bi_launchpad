@@ -1,0 +1,77 @@
+from __future__ import annotations
+
+from datetime import datetime
+from uuid import UUID
+
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from abi_launchpad.db import Base
+
+
+class CatalogSync(Base):
+    """Synced from Fabric every night. Treat as read-only from the API."""
+
+    __tablename__ = "catalog_sync"
+
+    report_id: Mapped[UUID] = mapped_column(primary_key=True)
+    workspace_id: Mapped[UUID] = mapped_column(index=True)
+    workspace_name: Mapped[str] = mapped_column(String(255))
+    app_url: Mapped[str] = mapped_column(String(1024))
+    report_name: Mapped[str] = mapped_column(String(255))
+    report_url: Mapped[str] = mapped_column(String(1024))
+    last_refresh_at: Mapped[datetime | None] = mapped_column(DateTime)
+    last_refresh_status: Mapped[str] = mapped_column(String(32))
+    synced_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class DomainMetadata(Base):
+    __tablename__ = "domain_metadata"
+
+    workspace_id: Mapped[UUID] = mapped_column(primary_key=True)
+    approved: Mapped[bool] = mapped_column(Boolean, default=False)
+    summary: Mapped[str | None] = mapped_column(Text)
+    banner_image_url: Mapped[str | None] = mapped_column(String(1024))
+    docs_url: Mapped[str | None] = mapped_column(String(1024))
+
+
+class ReportMetadata(Base):
+    __tablename__ = "report_metadata"
+
+    report_id: Mapped[UUID] = mapped_column(
+        ForeignKey("catalog_sync.report_id"), primary_key=True
+    )
+    summary: Mapped[str | None] = mapped_column(Text)
+    documentation_url: Mapped[str | None] = mapped_column(String(1024))
+
+
+class LineageSource(Base):
+    __tablename__ = "lineage_sources"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(64), unique=True)
+    icon_url: Mapped[str | None] = mapped_column(String(1024))
+    display_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class ReportLineage(Base):
+    __tablename__ = "report_lineage"
+
+    report_id: Mapped[UUID] = mapped_column(
+        ForeignKey("catalog_sync.report_id"), primary_key=True
+    )
+    lineage_source_id: Mapped[int] = mapped_column(
+        ForeignKey("lineage_sources.id"), primary_key=True
+    )
+
+    source: Mapped[LineageSource] = relationship()
+
+
+class ReportVideo(Base):
+    __tablename__ = "report_videos"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    report_id: Mapped[UUID] = mapped_column(ForeignKey("catalog_sync.report_id"))
+    title: Mapped[str] = mapped_column(String(255))
+    embed_url: Mapped[str] = mapped_column(String(2048))
+    display_order: Mapped[int] = mapped_column(Integer, default=0)

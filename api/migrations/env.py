@@ -11,7 +11,7 @@ from abi_launchpad.db import Base
 from abi_launchpad.settings import get_settings
 
 # Import all models so Alembic sees them in metadata (added in later tasks).
-# from abi_launchpad import models  # noqa: F401
+from abi_launchpad import models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

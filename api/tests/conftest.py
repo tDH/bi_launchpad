@@ -12,6 +12,7 @@ os.environ.setdefault("FABRIC_SQL_CONN", "Driver=ODBC;Server=test")
 os.environ.setdefault("BACKEND_ORIGIN", "http://localhost:8000")
 os.environ.setdefault("FRONTEND_ORIGIN", "http://localhost:5173")
 os.environ.setdefault("SESSION_SECRET", "x" * 32)
+os.environ.setdefault("DISABLE_SCHEDULER", "1")
 
 
 @pytest.fixture

@@ -49,3 +49,38 @@ def authed_client():
         yield TestClient(app)
     finally:
         app.dependency_overrides.pop(current_user, None)
+
+
+@pytest.fixture
+async def test_engine():
+    from sqlalchemy.ext.asyncio import create_async_engine
+    from abi_launchpad.db import Base
+
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:", future=True)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    yield engine
+    await engine.dispose()
+
+
+@pytest.fixture
+async def test_session(test_engine):
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+
+    sessionmaker = async_sessionmaker(test_engine, expire_on_commit=False)
+    async with sessionmaker() as session:
+        yield session
+
+
+@pytest.fixture
+def authed_client_with_db(test_session, authed_client):
+    """Override the DB dependency to use the in-memory test engine."""
+    from abi_launchpad.main import app
+    from abi_launchpad.dependencies import get_session
+
+    async def _override():
+        yield test_session
+
+    app.dependency_overrides[get_session] = _override
+    yield authed_client
+    app.dependency_overrides.pop(get_session, None)

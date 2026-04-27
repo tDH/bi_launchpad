@@ -5,6 +5,8 @@ from abi_launchpad.models import (
     CatalogSync,
     DomainMetadata,
     LineageSource,
+    LogEventArchive,
+    LogEventDaily,
     ReportLineage,
     ReportMetadata,
     ReportVideo,
@@ -23,6 +25,8 @@ async def test_models_create_against_sqlite(sqlite_url):
         "lineage_sources",
         "report_lineage",
         "report_videos",
+        "log_events_daily",
+        "log_events_archive",
     }
 
     async with engine.connect() as conn:

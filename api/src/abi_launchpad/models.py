@@ -75,3 +75,28 @@ class ReportVideo(Base):
     title: Mapped[str] = mapped_column(String(255))
     embed_url: Mapped[str] = mapped_column(String(2048))
     display_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class LogEventDaily(Base):
+    __tablename__ = "log_events_daily"
+
+    event_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    event_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    event_type: Mapped[str] = mapped_column(String(32))  # 'home_view' | 'launch_click'
+    user_email: Mapped[str] = mapped_column(String(255), index=True)
+    user_display_name: Mapped[str] = mapped_column(String(255))
+    workspace_id: Mapped[UUID | None] = mapped_column()
+    report_id: Mapped[UUID | None] = mapped_column()
+    source_page: Mapped[str | None] = mapped_column(String(32))
+
+
+class LogEventArchive(Base):
+    __tablename__ = "log_events_archive"
+
+    user_email: Mapped[str] = mapped_column(String(255), primary_key=True)
+    workspace_id: Mapped[UUID | None] = mapped_column(primary_key=True)
+    week_start_date: Mapped[datetime] = mapped_column(DateTime, primary_key=True)
+    home_view_count: Mapped[int] = mapped_column(Integer, default=0)
+    launch_count: Mapped[int] = mapped_column(Integer, default=0)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime)

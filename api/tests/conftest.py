@@ -32,3 +32,20 @@ def fake_env(monkeypatch):
     monkeypatch.setenv("SESSION_SECRET", "x" * 32)
     from abi_launchpad.settings import get_settings
     get_settings.cache_clear()
+
+
+@pytest.fixture
+def authed_client():
+    from fastapi.testclient import TestClient
+
+    from abi_launchpad.auth.session import CurrentUser, current_user
+    from abi_launchpad.main import app
+
+    def override_current_user():
+        return CurrentUser(email="me@example.com", display_name="Me Example")
+
+    app.dependency_overrides[current_user] = override_current_user
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides.pop(current_user, None)

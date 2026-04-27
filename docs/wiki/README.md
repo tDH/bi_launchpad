@@ -21,6 +21,7 @@ Stack: **React + Vite** (static SPA) + **FastAPI** backend (BFF auth) + **Fabric
 | [`logging-and-rollup.md`](logging-and-rollup.md) | Two events, daily table, Sunday rollup to weekly archive |
 | [`security-and-it.md`](security-and-it.md) | BFF auth, CSP/HSTS, supply-chain controls — the IT-review summary |
 | [`secondary-pages.md`](secondary-pages.md) | Deferred: blog, about, docs, game, repair |
+| [`running-locally.md`](running-locally.md) | Dev quickstart: first run, both servers, tests, smoke checklist |
 
 ## Decision records
 

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
-from abi_launchpad.routers import auth, catalog, me
+from abi_launchpad.routers import auth, catalog, domain, me
 from abi_launchpad.settings import get_settings
 
 
@@ -19,6 +19,7 @@ def create_app() -> FastAPI:
 
     app.include_router(auth.router)
     app.include_router(catalog.router)
+    app.include_router(domain.router)
     app.include_router(me.router)
 
     @app.get("/api/health")

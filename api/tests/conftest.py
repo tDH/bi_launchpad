@@ -1,7 +1,34 @@
+import os
+
 import pytest
+
+# Set env vars at module load time so Settings() works when abi_launchpad.main
+# is first imported (app = create_app() runs at import time).
+os.environ.setdefault("TENANT_ID", "tenant")
+os.environ.setdefault("CLIENT_ID", "client")
+os.environ.setdefault("CLIENT_SECRET", "secret")
+os.environ.setdefault("REDIRECT_URI", "http://localhost:8000/api/auth/callback")
+os.environ.setdefault("FABRIC_SQL_CONN", "Driver=ODBC;Server=test")
+os.environ.setdefault("BACKEND_ORIGIN", "http://localhost:8000")
+os.environ.setdefault("FRONTEND_ORIGIN", "http://localhost:5173")
+os.environ.setdefault("SESSION_SECRET", "x" * 32)
 
 
 @pytest.fixture
 def sqlite_url() -> str:
     """In-memory SQLite for fast unit tests."""
     return "sqlite+aiosqlite:///:memory:"
+
+
+@pytest.fixture(autouse=True)
+def fake_env(monkeypatch):
+    monkeypatch.setenv("TENANT_ID", "tenant")
+    monkeypatch.setenv("CLIENT_ID", "client")
+    monkeypatch.setenv("CLIENT_SECRET", "secret")
+    monkeypatch.setenv("REDIRECT_URI", "http://localhost:8000/api/auth/callback")
+    monkeypatch.setenv("FABRIC_SQL_CONN", "Driver=ODBC;Server=test")
+    monkeypatch.setenv("BACKEND_ORIGIN", "http://localhost:8000")
+    monkeypatch.setenv("FRONTEND_ORIGIN", "http://localhost:5173")
+    monkeypatch.setenv("SESSION_SECRET", "x" * 32)
+    from abi_launchpad.settings import get_settings
+    get_settings.cache_clear()

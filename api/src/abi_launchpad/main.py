@@ -1,8 +1,29 @@
 from fastapi import FastAPI
+from starlette.middleware.sessions import SessionMiddleware
 
-app = FastAPI(title="ABI Launchpad API")
+from abi_launchpad.routers import auth
+from abi_launchpad.settings import get_settings
 
 
-@app.get("/api/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(title="ABI Launchpad API")
+
+    app.add_middleware(
+        SessionMiddleware,
+        secret_key=settings.session_secret.get_secret_value(),
+        https_only=False,  # set True in prod via env override
+        same_site="lax",
+        max_age=60 * 60 * 8,  # 8 hours
+    )
+
+    app.include_router(auth.router)
+
+    @app.get("/api/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    return app
+
+
+app = create_app()

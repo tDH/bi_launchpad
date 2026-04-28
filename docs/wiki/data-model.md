@@ -1,8 +1,8 @@
 # Data model
 
 **Purpose:** every table the Launchpad reads or writes, and who owns each.
-**Status:** shipped (iter 1).
-**Last reviewed:** 2026-04-27.
+**Status:** shipped (iter 1, extended iter 2 session).
+**Last reviewed:** 2026-04-28.
 
 Tables fall into three groups:
 
@@ -53,6 +53,7 @@ One row per curated report. Holds the human-authored fields Fabric can't give us
 | `report_id` | `uniqueidentifier` (PK, FK → `catalog_sync.report_id`) | |
 | `summary` | `nvarchar(max)` | one- or two-line description shown in the report row on the domain page |
 | `documentation_url` | `nvarchar` | the per-report "Documentation →" link on the row; nullable (link hidden if NULL) |
+| `certification_status` | `varchar(64)` | one of: `MDP Data Certified`, `Business Domain User Certified`, `Third Party`, `Unknown`; nullable (renders as `Unknown` badge) |
 
 A report appears in the Launchpad even if its `report_metadata` row is missing — summary and doc link just render empty. This keeps the Fabric sync independent of curation backlog.
 
@@ -83,6 +84,22 @@ A single report can carry multiple lineage tags (e.g. `CMR + ERP`). The set is e
 | `title` | `nvarchar` | |
 | `embed_url` | `nvarchar` | SharePoint Stream embed URL |
 | `display_order` | `int` | top 5 by order are shown inline; rest live on the docs page |
+
+## Platform status
+
+### `mdp_status_log`
+
+Written by an external process (MDP pipeline) after each refresh run. The Launchpad reads only the most-recent row.
+
+| column | type | notes |
+|---|---|---|
+| `id` | `int` (PK, autoincrement) | |
+| `session_name` | `varchar(255)` | Human-readable refresh session name |
+| `session_status` | `varchar(32)` | `Successful` or `Warning` |
+| `is_operational` | `boolean` | Overall platform health flag |
+| `built_at` | `datetime` (indexed) | Timestamp of the status reading |
+
+Migration: `0003_add_mdp_status_log`. See [`mdp-status.md`](mdp-status.md) for how to update this table.
 
 ## Logging
 

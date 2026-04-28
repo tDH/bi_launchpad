@@ -1,38 +1,51 @@
-# Secondary pages (deferred)
+# Secondary pages
 
-**Purpose:** track ideas that are part of the long-term vision but explicitly **out of scope** for the first iteration.
-**Status:** deferred.
-**Last reviewed:** 2026-04-26.
+**Purpose:** track the supporting pages that exist as route stubs in iter 1. Full builds are deferred until individually brainstormed.
+**Status:** stubs shipped.
+**Last reviewed:** 2026-04-28.
 
-These exist as nav links and placeholder routes so the iteration-1 build doesn't have dead-end UI, but their behaviour is intentionally minimal until we brainstorm them properly.
+These pages have working routes and stub components. They appear as sidebar section cards on the home page. Their content is placeholder until each receives its own design session.
 
 ## Pages
 
-| Page | Status | Iteration-1 treatment |
-|---|---|---|
-| **Blog** | Deferred | Nav link to `/blog`; static placeholder page ("coming soon"). No post storage, no author flow. Separate brainstorm before building. |
-| **About / Info** | Deferred | Nav link to `/about`; single static page is enough for v1. |
-| **Documentation** | Deferred but **partially scaffolded** | Route `/docs` exists; the "see all videos" link from a domain page points here with `?report=<id>`. Real content + structure is its own brainstorm. |
-| **Game** | Deferred | Pure unknown — scope when ready. Nav link only. |
-| **Repair reports** | Deferred but **referenced** | The "FAILED refresh" red dot on a domain page points to `/repair?report=<id>`. The route renders a placeholder; full design later. |
-| **Admin / metadata editor** | Deferred | T-SQL edits on `domain_metadata` / `report_metadata` / `report_videos` / `report_lineage` are sufficient at current scale. Build an in-app editor when curation volume grows. |
+| Page | Route | Sidebar title | Status |
+|---|---|---|---|
+| **Blog** | `/blog` | Blog | Deferred |
+| **MDP Lineage** | `/about` | MDP Lineage | Deferred |
+| **Document Catalog** | `/docs` | Document Catalog | Deferred |
+| **Repair** | `/repair` | Repair | Deferred |
+
+> Note: the route `/about` intentionally retains its original path while the sidebar label has been updated to "MDP Lineage". The route can be renamed when the page is built out.
+
+## Page intentions
+
+### Blog
+Latest updates and articles about the BI platform and report catalog. No post storage or author flow in scope yet.
+
+### MDP Lineage
+A dedicated view for exploring data lineage across the platform — showing what source systems feed which reports and how data flows. Connected to the `lineage_sources` and `report_lineage` tables. This will replace the per-report lineage chips with a richer, cross-domain view.
+
+### Document Catalog
+Guides and reference material for report users. The domain page "see all videos" link already points here as `${docs_url}?report=<id>` — a real page here will honour that deep-link. Separate brainstorm required.
+
+### Repair
+A register of reports currently being updated or fixed — "reports in for a refurb." The domain page's red FAILED refresh status will eventually link to `/repair?report=<report_id>`. Full design later.
 
 ## Deferred technical pieces
 
-- **Documentation deep-linking from the video "see all"** — wiki entry exists, code stub exists, the page itself awaits its own spec.
+- **Documentation deep-linking from the video "see all"** — code stub exists on the domain page; the Docs page itself awaits its own spec.
 - **Approval workflow for new domains** — `domain_metadata.approved = 1` is the current gate; no UI/workflow around it.
-- **Search ranking / fuzzy matching** — current scope is plain substring filter on report + workspace name. Fuzzy / typo tolerance is a future enhancement.
-- **Workspace-level launch fallback** — when a workspace has no published App, it currently doesn't appear at all. If that needs to change, revisit.
-- **Public anonymous access / external sharing** — not needed; Entra-only.
+- **Search ranking / fuzzy matching** — current scope is plain substring filter. Fuzzy / typo tolerance is a future enhancement.
+- **Admin / metadata editor** — T-SQL edits on `domain_metadata` / `report_metadata` / `report_videos` / `report_lineage` are sufficient at current scale. Build an in-app editor when curation volume grows.
 
 ## How to promote one of these to in-scope
 
 1. Run a fresh brainstorming session for that page.
-2. Move its line out of this file into its own `docs/wiki/<page>.md`.
+2. Move its row out of this file into its own `docs/wiki/<page>.md`.
 3. Add an ADR under `docs/wiki/decisions/` if the design involves a notable choice.
 4. Update `docs/wiki/README.md` index.
 
 ## Related pages
 
-- [`home-page.md`](home-page.md) — links to all secondary pages from the top nav
+- [`home-page.md`](home-page.md) — sidebar section cards link to all secondary pages
 - [`domain-page.md`](domain-page.md) — points at `/repair` and `/docs`

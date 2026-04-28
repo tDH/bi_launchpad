@@ -1,8 +1,8 @@
 # Architecture
 
 **Purpose:** describes the runtime topology and how requests flow through the system.
-**Status:** shipped (iter 1).
-**Last reviewed:** 2026-04-27.
+**Status:** shipped (iter 1, extended iter 2 session).
+**Last reviewed:** 2026-04-28.
 
 ## Three deployable units
 
@@ -44,6 +44,7 @@ Tokens never reach JavaScript; an XSS bug cannot exfiltrate Fabric access.
 | `GET` | `/api/catalog` | Full approved-and-published report catalog (joined with metadata) |
 | `GET` | `/api/domain/{workspace_id}` | One domain's banner, summary, reports, lineage, videos |
 | `GET` | `/api/me/top10` | This user's top 10 reports by launch count, last 14 days |
+| `GET` | `/api/mdp/status` | Latest row from `mdp_status_log` (platform health) |
 | `POST` | `/api/log/home-view` | Records a `home_view` event |
 | `GET` | `/api/launch/{report_id}` | Records `launch_click`, returns 302 to the Power BI report URL (server-side write before redirect — un-bypassable) |
 

@@ -16,11 +16,13 @@ Stack: **React + Vite** (static SPA) + **FastAPI** backend (BFF auth) + **Fabric
 |---|---|
 | [`architecture.md`](architecture.md) | Stack, deploy topology, request/auth flow, three-tier separation |
 | [`data-model.md`](data-model.md) | All tables: nightly-synced + curated metadata + logging |
-| [`home-page.md`](home-page.md) | Hero search, "Your Top 10" pill row, full report catalog |
-| [`domain-page.md`](domain-page.md) | Banner, Launch App button, per-report rows with lineage / videos / refresh status |
+| [`home-page.md`](home-page.md) | Marquee banner, orange hero, two-column layout, sidebar, catalog |
+| [`domain-page.md`](domain-page.md) | Banner, Launch App, per-report rows with cert badge, lineage, videos, refresh status |
+| [`mdp-status.md`](mdp-status.md) | MDP Status panel in the hero — Live/Offline, session name, status dot |
+| [`marquee-banner.md`](marquee-banner.md) | Scrolling announcement ticker — messages, toggle, animation |
 | [`logging-and-rollup.md`](logging-and-rollup.md) | Two events, daily table, Sunday rollup to weekly archive |
 | [`security-and-it.md`](security-and-it.md) | BFF auth, CSP/HSTS, supply-chain controls — the IT-review summary |
-| [`secondary-pages.md`](secondary-pages.md) | Deferred: blog, about, docs, game, repair |
+| [`secondary-pages.md`](secondary-pages.md) | Stubs: Blog, MDP Lineage, Document Catalog, Repair |
 | [`running-locally.md`](running-locally.md) | Dev quickstart: first run, both servers, tests, smoke checklist |
 
 ## Decision records

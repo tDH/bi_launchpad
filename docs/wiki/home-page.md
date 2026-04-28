@@ -1,15 +1,21 @@
 # Home page
 
 **Purpose:** the catalog-centric landing page. Users find a report (by search or top-10), then click through to its domain page.
-**Status:** shipped (iter 1).
-**Last reviewed:** 2026-04-27.
+**Status:** shipped (iter 1, redesigned iter 2 session).
+**Last reviewed:** 2026-04-28.
 
 ## Layout (top to bottom)
 
-1. **Top nav** — small text in the top-right: Blog · About · Docs · Game · Repair · user info. Deliberately understated so the catalog dominates.
-2. **Hero section** — page title "Find a report" + a large centred search input.
-3. **"Your Top 10" pill row** — slim horizontal band beneath the search; small pills, scrolls horizontally if it overflows.
-4. **Report catalog** — the main feature. Full-width list of every approved/published report.
+1. **Marquee banner** — full-width scrolling announcement ticker. Sits above the hero. Dismissible via ✕ button (state persisted in `localStorage`). See [`marquee-banner.md`](marquee-banner.md).
+2. **Hero section** — orange gradient band (`from-orange-600 to-orange-400`). Contains:
+   - Left: Aggreko wordmark + "ABI Report Launchpad" subtitle.
+   - Right: MDP Status panel (dark card). See [`mdp-status.md`](mdp-status.md).
+   - Bottom: full-width search input.
+3. **Two-column grid** (`lg:grid-cols-[260px_1fr]`, stacks on mobile):
+   - **Left sidebar** — welcome video placeholder + four section cards (Blog, MDP Lineage, Document Catalog, Repair).
+   - **Right main** — "Your Top 10" pill row + full report catalog list.
+
+There is no top navigation bar. All primary navigation is through the sidebar section cards and the catalog.
 
 ## Behaviour
 
@@ -18,53 +24,70 @@
 - Plain client-side substring filter (case-insensitive).
 - Filters across two fields: `report_name` + `workspace_name`.
 - No "Search" button; results filter live as the user types.
-- No fuzzy matching, no ranking, no autocomplete in this iteration.
+- No fuzzy matching in this iteration.
 
 ### "Your Top 10"
 
-- Rendered server-side from `GET /api/me/top10`.
-- Source query: `log_events_daily` filtered to `event_type = 'launch_click'`, `user_email = <me>`, `event_at` within last 14 days.
-- Group by `report_id`, count, top 10. (14-day window stays inside `log_events_daily` since rollup is weekly.)
-- Each pill shows position + report name. Clicking goes to the report's domain page.
+- Fetched from `GET /api/me/top10`.
+- Source: `log_events_daily` filtered to `event_type = 'launch_click'`, `user_email = <me>`, last 14 days — grouped by `report_id`, count, top 10.
+- Each pill: position + report name. Clicking navigates to `/domain/<workspace_id>?from=<report_id>`.
+- Pills are hidden entirely if the user has no launch history.
 
 ### Catalog
 
-- Rendered server-side from `GET /api/catalog`.
-- Endpoint joins `catalog_sync` with `domain_metadata` filtering on `approved = 1`. Reports without a published App are excluded.
-- Each row: report name (left), workspace/app name (smaller, dimmer), arrow indicator (right).
-- Clicking a row navigates to `/domain/<workspace_id>?from=<report_id>`.
+- Fetched from `GET /api/catalog`.
+- Each row: report name (bold), workspace badge (orange pill), arrow indicator. No certification badge on catalog rows — only on the domain page.
+- Clicking navigates to `/domain/<workspace_id>?from=<report_id>`.
 
-### Click-through highlighting (deep-link)
+### Section cards (sidebar)
 
-- The `?from=<report_id>` query param is read by the domain page.
-- That report's row scrolls into view and gets a soft highlight (yellow background fading over 2s).
-- Cost: ~10 lines on the domain page; in scope.
+Static links to secondary pages. Each card shows an icon, title, and one-line description.
+
+| Card | Route | Description |
+|---|---|---|
+| Blog | `/blog` | Latest updates and articles |
+| MDP Lineage | `/about` | Data lineage and source mapping |
+| Document Catalog | `/docs` | Guides and reference material |
+| Repair | `/repair` | Reports in for a refurb |
 
 ### Logging triggered from this page
 
-- Loading `/` fires `POST /api/log/home-view` (server records a `home_view` event).
-- The launch event itself fires from the *domain page* when the user clicks the report-name hyperlink, not from this page.
+- Loading `/` fires `POST /api/log/home-view` (records a `home_view` event, best-effort).
+- Launch events fire from the domain page, not here.
+
+## Styling notes
+
+- Background: `slate-900` (dark mode throughout).
+- Cards/sidebar: `slate-800` with `slate-700` borders.
+- Hover states: `orange-500` border lift + shadow.
+- Catalog row workspace badge: `bg-orange-900/30 text-orange-300`.
+- Top-10 pills: `border-orange-700/50 bg-orange-900/30 text-orange-300`.
 
 ## Data dependencies
 
 - `catalog_sync` (synced from Fabric)
-- `domain_metadata` (curated)
-- `log_events_daily` (top-10 query reads this)
+- `domain_metadata` (curated — `approved = 1` gate)
+- `log_events_daily` (top-10 query)
+- `mdp_status_log` (MDP Status panel)
 
 ## Open questions
 
 - Should the catalog be virtualised once it grows past ~500 rows? Not needed for ~120; revisit at scale.
-- Empty state copy when search returns zero matches? Default to "No reports match — try fewer words" for now.
+- Welcome video placeholder — replace the `div` with an `<iframe>` once a real embed URL is available.
 
 ## Implementation pointers
 
 - Page component: [`web/src/pages/HomePage.tsx`](../../web/src/pages/HomePage.tsx)
+- Marquee banner: [`web/src/components/MarqueeBanner.tsx`](../../web/src/components/MarqueeBanner.tsx)
 - Catalog endpoint: [`api/src/abi_launchpad/routers/catalog.py`](../../api/src/abi_launchpad/routers/catalog.py)
 - Top-10 endpoint: [`api/src/abi_launchpad/routers/me.py`](../../api/src/abi_launchpad/routers/me.py)
-- Log endpoint: [`api/src/abi_launchpad/routers/log.py`](../../api/src/abi_launchpad/routers/log.py)
+- MDP status endpoint: [`api/src/abi_launchpad/routers/mdp.py`](../../api/src/abi_launchpad/routers/mdp.py)
 
 ## Related pages
 
 - [`domain-page.md`](domain-page.md) — where every catalog click lands
+- [`mdp-status.md`](mdp-status.md) — MDP Status panel detail
+- [`marquee-banner.md`](marquee-banner.md) — scrolling banner detail
+- [`secondary-pages.md`](secondary-pages.md) — sidebar section card targets
 - [`logging-and-rollup.md`](logging-and-rollup.md) — events fired from this page
 - [`data-model.md`](data-model.md) — backing tables

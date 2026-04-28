@@ -1,8 +1,8 @@
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.testclient import TestClient
 
-from abi_launchpad.auth.session import current_user, set_current_user
+from abi_launchpad.auth.session import CurrentUser, current_user, set_current_user
 
 
 def build_app() -> FastAPI:
@@ -15,8 +15,7 @@ def build_app() -> FastAPI:
         return {"ok": True}
 
     @app.get("/whoami")
-    def whoami(request: Request):
-        user = current_user(request)
+    def whoami(user: CurrentUser = Depends(current_user)):
         return {"email": user.email, "display_name": user.display_name}
 
     return app

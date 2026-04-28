@@ -1,13 +1,12 @@
 import { Route, Routes } from "react-router-dom";
 import { useEffect } from "react";
 import { useCurrentUser } from "./auth/useCurrentUser";
-import TopNav from "./components/TopNav";
 import HomePage from "./pages/HomePage";
 import DomainPage from "./pages/DomainPage";
 import StubPage from "./pages/StubPage";
 
 export default function App() {
-  const { data: user, redirectToLogin, isLoading } = useCurrentUser();
+  const { data: _user, redirectToLogin, isLoading } = useCurrentUser();
 
   useEffect(() => {
     if (redirectToLogin) {
@@ -16,20 +15,18 @@ export default function App() {
   }, [redirectToLogin]);
 
   if (isLoading) return <div className="p-6 text-sm text-gray-500">Signing you in…</div>;
-  if (!user) return null;
+  if (!_user) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      <TopNav user={user} />
+    <div className="min-h-screen bg-slate-900 text-gray-100">
       <main className="mx-auto max-w-6xl px-6 py-8">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/domain/:workspaceId" element={<DomainPage />} />
           <Route path="/blog" element={<StubPage title="Blog" />} />
-          <Route path="/about" element={<StubPage title="About" />} />
-          <Route path="/docs" element={<StubPage title="Documentation" />} />
-          <Route path="/game" element={<StubPage title="Game" />} />
-          <Route path="/repair" element={<StubPage title="Repair Reports" />} />
+          <Route path="/about" element={<StubPage title="MDP Lineage" />} />
+          <Route path="/docs" element={<StubPage title="Document Catalog" />} />
+          <Route path="/repair" element={<StubPage title="Repair" />} />
         </Routes>
       </main>
     </div>

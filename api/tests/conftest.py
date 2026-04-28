@@ -31,6 +31,8 @@ def fake_env(monkeypatch):
     monkeypatch.setenv("BACKEND_ORIGIN", "http://localhost:8000")
     monkeypatch.setenv("FRONTEND_ORIGIN", "http://localhost:5173")
     monkeypatch.setenv("SESSION_SECRET", "x" * 32)
+    monkeypatch.setenv("DEV_AUTO_LOGIN_EMAIL", "")
+    monkeypatch.setenv("DEV_AUTO_LOGIN_NAME", "")
     from abi_launchpad.settings import get_settings
     get_settings.cache_clear()
 

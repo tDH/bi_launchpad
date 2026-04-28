@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
+import CertBadge from "../components/CertBadge";
 
 interface Lineage { name: string; icon_url: string | null }
 interface Video { id: number; title: string; embed_url: string }
@@ -13,6 +14,7 @@ interface Report {
   last_refresh_status: string;
   summary: string | null;
   documentation_url: string | null;
+  certification_status: string | null;
   lineage: Lineage[];
   videos: Video[];
 }
@@ -101,6 +103,10 @@ export default function DomainPage() {
                     >
                       {r.report_name}
                     </a>
+                    <CertBadge status={r.certification_status} variant="light" />
+                    {r.lineage.length > 0 && (
+                      <span className="h-3.5 w-px flex-shrink-0 bg-gray-300" />
+                    )}
                     {r.lineage.map((l) => (
                       <span
                         key={l.name}

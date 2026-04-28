@@ -30,6 +30,7 @@ class ReportOut(BaseModel):
     last_refresh_status: str
     summary: str | None
     documentation_url: str | None
+    certification_status: str | None
     lineage: list[LineageOut]
     videos: list[VideoOut]
 
@@ -71,6 +72,7 @@ async def get_domain_page(
                 last_refresh_status=r.last_refresh_status,
                 summary=meta.summary if meta else None,
                 documentation_url=meta.documentation_url if meta else None,
+                certification_status=meta.certification_status if meta else None,
                 lineage=[
                     LineageOut(name=s.name, icon_url=s.icon_url)
                     for s in lineage_by_report.get(r.report_id, [])

@@ -43,6 +43,7 @@ class ReportMetadata(Base):
     )
     summary: Mapped[str | None] = mapped_column(Text)
     documentation_url: Mapped[str | None] = mapped_column(String(1024))
+    certification_status: Mapped[str | None] = mapped_column(String(64))
 
 
 class LineageSource(Base):
@@ -88,6 +89,16 @@ class LogEventDaily(Base):
     workspace_id: Mapped[UUID | None] = mapped_column()
     report_id: Mapped[UUID | None] = mapped_column()
     source_page: Mapped[str | None] = mapped_column(String(32))
+
+
+class MdpStatusLog(Base):
+    __tablename__ = "mdp_status_log"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    session_name: Mapped[str] = mapped_column(String(255))
+    session_status: Mapped[str] = mapped_column(String(32))  # Successful | Warning
+    is_operational: Mapped[bool] = mapped_column(Boolean)
+    built_at: Mapped[datetime] = mapped_column(DateTime, index=True)
 
 
 class LogEventArchive(Base):

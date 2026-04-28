@@ -22,5 +22,8 @@ dist/
 .env
 .env.local
 
+# Local database
+*.db
+
 # Superpowers session artifacts
 .superpowers/

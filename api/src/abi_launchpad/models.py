@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from abi_launchpad.db import Base
@@ -33,6 +33,7 @@ class DomainMetadata(Base):
     summary: Mapped[str | None] = mapped_column(Text)
     banner_image_url: Mapped[str | None] = mapped_column(String(1024))
     docs_url: Mapped[str | None] = mapped_column(String(1024))
+    sharepoint_folder_id: Mapped[str | None] = mapped_column(String(255))
 
 
 class ReportMetadata(Base):
@@ -44,6 +45,7 @@ class ReportMetadata(Base):
     summary: Mapped[str | None] = mapped_column(Text)
     documentation_url: Mapped[str | None] = mapped_column(String(1024))
     certification_status: Mapped[str | None] = mapped_column(String(64))
+    sharepoint_folder_id: Mapped[str | None] = mapped_column(String(255))
 
 
 class LineageSource(Base):
@@ -76,6 +78,24 @@ class ReportVideo(Base):
     title: Mapped[str] = mapped_column(String(255))
     embed_url: Mapped[str] = mapped_column(String(2048))
     display_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class ReportDocument(Base):
+    __tablename__ = "report_documents"
+
+    doc_id: Mapped[UUID] = mapped_column(primary_key=True)
+    report_id: Mapped[UUID] = mapped_column(
+        ForeignKey("catalog_sync.report_id"), index=True
+    )
+    document_name: Mapped[str] = mapped_column(String(512))
+    sharepoint_url: Mapped[str] = mapped_column(String(2048))
+    doc_type: Mapped[str] = mapped_column(String(16))  # docx | pptx | xlsx | pdf | other
+    modified_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    synced_at: Mapped[datetime] = mapped_column(DateTime)
+
+    __table_args__ = (
+        UniqueConstraint("report_id", "sharepoint_url", name="uq_doc_report_url"),
+    )
 
 
 class LogEventDaily(Base):

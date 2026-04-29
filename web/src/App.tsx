@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useCurrentUser } from "./auth/useCurrentUser";
 import HomePage from "./pages/HomePage";
 import DomainPage from "./pages/DomainPage";
+import DocumentCatalogPage from "./pages/DocumentCatalogPage";
 import StubPage from "./pages/StubPage";
 
 export default function App() {
@@ -25,7 +26,7 @@ export default function App() {
           <Route path="/domain/:workspaceId" element={<DomainPage />} />
           <Route path="/blog" element={<StubPage title="Blog" />} />
           <Route path="/about" element={<StubPage title="MDP Lineage" />} />
-          <Route path="/docs" element={<StubPage title="Document Catalog" />} />
+          <Route path="/docs" element={<DocumentCatalogPage />} />
           <Route path="/repair" element={<StubPage title="Repair" />} />
         </Routes>
       </main>

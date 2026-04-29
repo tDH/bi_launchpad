@@ -11,7 +11,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from abi_launchpad.jobs.rollup import roll_up_week
 from abi_launchpad.limits import limiter
 from abi_launchpad.middleware.security_headers import SecurityHeadersMiddleware
-from abi_launchpad.routers import auth, catalog, domain, launch, log, mdp, me
+from abi_launchpad.routers import auth, catalog, documents, domain, launch, log, mdp, me
 from abi_launchpad.settings import get_settings
 
 
@@ -63,6 +63,7 @@ def create_app() -> FastAPI:
 
     app.include_router(auth.router)
     app.include_router(catalog.router)
+    app.include_router(documents.router)
     app.include_router(domain.router)
     app.include_router(launch.router)
     app.include_router(log.router)

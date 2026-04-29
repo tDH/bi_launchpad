@@ -153,10 +153,19 @@ Detail: `docs/wiki/home-page.md`
 
 ### Domain page (`/domain/:workspaceId`)
 
-One page per Fabric workspace. Shows the workspace banner, a Launch App button, and a vertical stack of per-report rows. Each row shows: report name (launch link), certification badge, lineage chips, refresh status, summary, and inline training videos.
+One page per Fabric workspace. Shows the workspace banner, a Launch App button, and a vertical stack of per-report rows. Each row shows: report name (launch link), certification badge, **document icon** (→ `/docs?report=<id>`), lineage chips, refresh status, summary, and inline training videos.
 
 Component: `web/src/pages/DomainPage.tsx`  
 Detail: `docs/wiki/domain-page.md`
+
+### Document Catalog (`/docs`)
+
+Search-first list of SharePoint documents tied to reports. Supports a `?report=<uuid>` deep-link from the domain page document icon. Client-side search across document name, report, and workspace. Clicking a row opens SharePoint in a new tab (no logging).
+
+Component: `web/src/pages/DocumentCatalogPage.tsx`  
+Document row: `web/src/components/DocumentRow.tsx`  
+Domain icon: `web/src/components/DocumentIcon.tsx`  
+Detail: `docs/wiki/document-catalog.md`
 
 ### Secondary pages (stubs)
 
@@ -164,7 +173,6 @@ Detail: `docs/wiki/domain-page.md`
 |---|---|---|
 | `/blog` | Blog | Deferred |
 | `/about` | MDP Lineage | Deferred |
-| `/docs` | Document Catalog | Deferred |
 | `/repair` | Repair | Deferred |
 
 Detail: `docs/wiki/secondary-pages.md`
@@ -216,6 +224,8 @@ Detail: `docs/wiki/marquee-banner.md`
 | `GET` | `/api/mdp/status` | Latest MDP status log row |
 | `POST` | `/api/log/home-view` | Records a `home_view` event |
 | `GET` | `/api/launch/{report_id}` | Logs `launch_click` + 302 redirect to report URL |
+| `GET` | `/api/documents` | All documents for approved workspaces, ordered by modified date |
+| `GET` | `/api/documents?report_id=<uuid>` | Documents filtered to a single report |
 
 ---
 
@@ -230,6 +240,7 @@ Detail: `docs/wiki/marquee-banner.md`
 | All database tables | `docs/wiki/data-model.md` |
 | Auth flow + deploy topology | `docs/wiki/architecture.md` |
 | Logging events + weekly rollup | `docs/wiki/logging-and-rollup.md` |
+| Document Catalog page + API | `docs/wiki/document-catalog.md` |
 | Secondary pages | `docs/wiki/secondary-pages.md` |
 | IT review / security controls | `docs/wiki/security-and-it.md` |
 | Running locally (full detail) | `docs/wiki/running-locally.md` |

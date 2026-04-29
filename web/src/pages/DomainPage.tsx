@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
 import CertBadge from "../components/CertBadge";
+import DocumentIcon from "../components/DocumentIcon";
 
 interface Lineage { name: string; icon_url: string | null }
 interface Video { id: number; title: string; embed_url: string }
@@ -104,6 +105,7 @@ export default function DomainPage() {
                       {r.report_name}
                     </a>
                     <CertBadge status={r.certification_status} variant="light" />
+                    <DocumentIcon reportId={r.report_id} />
                     {r.lineage.length > 0 && (
                       <span className="h-3.5 w-px flex-shrink-0 bg-gray-300" />
                     )}

@@ -33,7 +33,7 @@ A register of reports currently being updated or fixed — "reports in for a ref
 
 ## Deferred technical pieces
 
-- **Documentation deep-linking from the video "see all"** — code stub exists on the domain page; the Docs page itself awaits its own spec.
+- **Documentation deep-linking from the video "see all"** — the domain page video overflow link uses `${docs_url}?report=<id>`; `docs_url` on `domain_metadata` must be set to `/docs` for this to work. The `DocumentIcon` on each report row already deep-links correctly without `docs_url`.
 - **Approval workflow for new domains** — `domain_metadata.approved = 1` is the current gate; no UI/workflow around it.
 - **Search ranking / fuzzy matching** — current scope is plain substring filter. Fuzzy / typo tolerance is a future enhancement.
 - **Admin / metadata editor** — T-SQL edits on `domain_metadata` / `report_metadata` / `report_videos` / `report_lineage` are sufficient at current scale. Build an in-app editor when curation volume grows.

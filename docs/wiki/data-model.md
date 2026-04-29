@@ -1,8 +1,8 @@
 # Data model
 
 **Purpose:** every table the Launchpad reads or writes, and who owns each.
-**Status:** shipped (iter 1, extended iter 2 session).
-**Last reviewed:** 2026-04-28.
+**Status:** shipped (iter 1, extended iter 2 + iter 3 sessions).
+**Last reviewed:** 2026-04-29.
 
 Tables fall into three groups:
 
@@ -42,7 +42,8 @@ One row per approved workspace.
 | `approved` | `bit` | only `1` rows are visible in the Launchpad |
 | `summary` | `nvarchar(max)` | shown in the banner subtitle |
 | `banner_image_url` | `nvarchar` | branding image / gradient fallback |
-| `docs_url` | `nvarchar` | base URL for the workspace's section of the docs page; per-report "see all videos" deep-links use `${docs_url}?report=<report_id>` |
+| `docs_url` | `nvarchar` | used by the video overflow link on the domain page (`${docs_url}?report=<id>`); nullable |
+| `sharepoint_folder_id` | `nvarchar` | **v2 reserved** — SharePoint drive folder ID for this workspace; null in v1; used by Graph sync to map workspace → report folder tree |
 
 ### `report_metadata`
 
@@ -54,6 +55,7 @@ One row per curated report. Holds the human-authored fields Fabric can't give us
 | `summary` | `nvarchar(max)` | one- or two-line description shown in the report row on the domain page |
 | `documentation_url` | `nvarchar` | the per-report "Documentation →" link on the row; nullable (link hidden if NULL) |
 | `certification_status` | `varchar(64)` | one of: `MDP Data Certified`, `Business Domain User Certified`, `Third Party`, `Unknown`; nullable (renders as `Unknown` badge) |
+| `sharepoint_folder_id` | `nvarchar` | **v2 reserved** — SharePoint sub-folder ID for this report; null in v1; used by Graph sync to map report folder → documents |
 
 A report appears in the Launchpad even if its `report_metadata` row is missing — summary and doc link just render empty. This keeps the Fabric sync independent of curation backlog.
 
@@ -84,6 +86,24 @@ A single report can carry multiple lineage tags (e.g. `CMR + ERP`). The set is e
 | `title` | `nvarchar` | |
 | `embed_url` | `nvarchar` | SharePoint Stream embed URL |
 | `display_order` | `int` | top 5 by order are shown inline; rest live on the docs page |
+
+### `report_documents`
+
+One row per SharePoint document tied to a specific report. In v1, populated by `api/scripts/seed_dev_db.py`. In v2, synced nightly via Microsoft Graph.
+
+| column | type | notes |
+|---|---|---|
+| `doc_id` | `uniqueidentifier` (PK) | |
+| `report_id` | `uniqueidentifier` (FK → `catalog_sync.report_id`, indexed) | |
+| `document_name` | `varchar(512)` | display name from SharePoint |
+| `sharepoint_url` | `varchar(2048)` | direct web URL; opens in new tab |
+| `doc_type` | `varchar(16)` | `docx`, `pptx`, `xlsx`, `pdf`, or `other` |
+| `modified_at` | `datetime` (indexed) | last-modified timestamp from SharePoint |
+| `synced_at` | `datetime` | when this row was last written by the sync |
+
+Unique constraint on `(report_id, sharepoint_url)`. Migration: `0005_add_report_documents`.
+
+See [`document-catalog.md`](document-catalog.md) for the full feature spec.
 
 ## Platform status
 

@@ -22,7 +22,8 @@ Stack: **React + Vite** (static SPA) + **FastAPI** backend (BFF auth) + **Fabric
 | [`marquee-banner.md`](marquee-banner.md) | Scrolling announcement ticker — messages, toggle, animation |
 | [`logging-and-rollup.md`](logging-and-rollup.md) | Two events, daily table, Sunday rollup to weekly archive |
 | [`security-and-it.md`](security-and-it.md) | BFF auth, CSP/HSTS, supply-chain controls — the IT-review summary |
-| [`secondary-pages.md`](secondary-pages.md) | Stubs: Blog, MDP Lineage, Document Catalog, Repair |
+| [`document-catalog.md`](document-catalog.md) | Document Catalog: search page, DocumentRow, DocumentIcon, `/api/documents` |
+| [`secondary-pages.md`](secondary-pages.md) | Stubs: Blog, MDP Lineage, Repair (Document Catalog promoted to its own page) |
 | [`running-locally.md`](running-locally.md) | Dev quickstart: first run, both servers, tests, smoke checklist |
 
 ## Decision records

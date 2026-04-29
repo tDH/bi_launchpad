@@ -24,6 +24,13 @@ class Settings(BaseSettings):
     rollup_cron_hour: int = 23
     rollup_cron_minute: int = 30
 
+    # Microsoft Graph / SharePoint sync (deferred to v2 — unused in v1)
+    sharepoint_site_id: str | None = None
+    sharepoint_drive_id: str | None = None
+    graph_tenant_id: str | None = None
+    graph_client_id: str | None = None
+    graph_client_secret: SecretStr | None = None
+
     # Dev-only: set both to bypass Entra auth (never set in prod)
     dev_auto_login_email: str | None = None
     dev_auto_login_name: str | None = None

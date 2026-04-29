@@ -12,7 +12,7 @@ These pages have working routes and stub components. They appear as sidebar sect
 |---|---|---|---|
 | **Blog** | `/blog` | Blog | Deferred |
 | **MDP Lineage** | `/about` | MDP Lineage | Deferred |
-| **Document Catalog** | `/docs` | Document Catalog | Deferred |
+| **Document Catalog** | `/docs` | Document Catalog | [Shipped — see `document-catalog.md`](document-catalog.md) |
 | **Repair** | `/repair` | Repair | Deferred |
 
 > Note: the route `/about` intentionally retains its original path while the sidebar label has been updated to "MDP Lineage". The route can be renamed when the page is built out.
@@ -26,7 +26,7 @@ Latest updates and articles about the BI platform and report catalog. No post st
 A dedicated view for exploring data lineage across the platform — showing what source systems feed which reports and how data flows. Connected to the `lineage_sources` and `report_lineage` tables. This will replace the per-report lineage chips with a richer, cross-domain view.
 
 ### Document Catalog
-Guides and reference material for report users. The domain page "see all videos" link already points here as `${docs_url}?report=<id>` — a real page here will honour that deep-link. Separate brainstorm required.
+Shipped in iter 3. See [`document-catalog.md`](document-catalog.md) for full detail.
 
 ### Repair
 A register of reports currently being updated or fixed — "reports in for a refurb." The domain page's red FAILED refresh status will eventually link to `/repair?report=<report_id>`. Full design later.

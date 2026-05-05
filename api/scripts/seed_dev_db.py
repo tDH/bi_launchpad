@@ -125,7 +125,11 @@ async def seed() -> None:
 
         # Report metadata (curated)
         session.add_all([
-            ReportMetadata(report_id=R_SALES, certification_status="MDP Data Certified"),
+            ReportMetadata(
+                report_id=R_SALES,
+                certification_status="MDP Data Certified",
+                summary="Daily snapshot of key business metrics and trends.",
+            ),
             ReportMetadata(
                 report_id=R_INVENTORY,
                 certification_status="Business Domain User Certified",

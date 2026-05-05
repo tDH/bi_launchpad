@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
@@ -29,8 +29,6 @@ interface DomainPayload {
   reports: Report[];
 }
 
-const VIDEO_PREVIEW_COUNT = 5;
-
 export default function DomainPage() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const [searchParams] = useSearchParams();
@@ -43,7 +41,6 @@ export default function DomainPage() {
   });
 
   const highlightedRowRef = useRef<HTMLLIElement | null>(null);
-  const [openVideoId, setOpenVideoId] = useState<number | null>(null);
 
   useEffect(() => {
     if (highlightedRowRef.current?.scrollIntoView) {
@@ -57,17 +54,15 @@ export default function DomainPage() {
   return (
     <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
       <div
-        className="flex flex-col justify-end p-7 text-white"
+        className="flex flex-col justify-end px-8 py-10 text-white"
         style={{
-          minHeight: 130,
-          background: data.banner_image_url
-            ? `url(${data.banner_image_url}) center/cover`
-            : "linear-gradient(135deg,#3a5fcd,#7b9eef)",
+          minHeight: 220,
+          background: "url(/img/gen1.jpg) center/cover no-repeat",
         }}
       >
-        <div className="text-xs uppercase tracking-widest opacity-80">Domain</div>
-        <h1 className="text-2xl font-semibold">{data.workspace_name}</h1>
-        {data.summary && <p className="mt-1 text-sm opacity-90">{data.summary}</p>}
+        <div className="text-xs uppercase tracking-widest opacity-90 drop-shadow">Power BI App</div>
+        <h1 className="text-2xl font-semibold drop-shadow">{data.workspace_name}</h1>
+        {data.summary && <p className="mt-1 text-sm opacity-95 drop-shadow">{data.summary}</p>}
       </div>
 
       <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-7 py-4">
@@ -95,84 +90,38 @@ export default function DomainPage() {
                 (highlighted ? "bg-yellow-100" : "bg-white")
               }
             >
-              <div className="flex items-start justify-between gap-6">
-                <div className="flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <a
-                      href={`/api/launch/${r.report_id}?source=catalog`}
-                      className="text-base font-semibold text-blue-700 hover:underline"
-                    >
-                      {r.report_name}
-                    </a>
-                    <CertBadge status={r.certification_status} variant="light" />
-                    <DocumentIcon reportId={r.report_id} />
-                    {r.lineage.length > 0 && (
-                      <span className="h-3.5 w-px flex-shrink-0 bg-gray-300" />
-                    )}
-                    {r.lineage.map((l) => (
-                      <span
-                        key={l.name}
-                        className="rounded bg-gray-200 px-2 py-0.5 text-[11px] text-gray-700"
-                      >
-                        {l.name}
-                      </span>
-                    ))}
-                    <RefreshStatus status={r.last_refresh_status} at={r.last_refresh_at} />
-                  </div>
-                  {r.summary && (
-                    <div className="mt-1 text-sm text-gray-600">{r.summary}</div>
-                  )}
-                  {r.documentation_url && (
-                    <a
-                      href={r.documentation_url}
-                      className="mt-1 inline-block text-xs text-blue-600 hover:underline"
-                    >
-                      Documentation →
-                    </a>
-                  )}
-                </div>
-
-                <div className="w-[280px] flex-shrink-0">
-                  <div className="text-[11px] uppercase tracking-wider text-gray-500">
-                    Training videos
-                  </div>
-                  <ul className="mt-1 flex flex-col gap-1">
-                    {r.videos.slice(0, VIDEO_PREVIEW_COUNT).map((v) => (
-                      <li key={v.id}>
-                        {openVideoId === v.id ? (
-                          <iframe
-                            src={v.embed_url}
-                            title={v.title}
-                            className="h-44 w-full rounded border border-gray-200"
-                          />
-                        ) : (
-                          <button
-                            onClick={() => setOpenVideoId(v.id)}
-                            className="w-full rounded border border-gray-200 px-2 py-2 text-left
-                                       text-xs hover:border-gray-300"
-                          >
-                            ▶ {v.title}
-                          </button>
-                        )}
-                      </li>
-                    ))}
-                    {r.videos.length === 0 && (
-                      <li className="text-xs text-gray-500">No videos yet.</li>
-                    )}
-                    {r.videos.length > VIDEO_PREVIEW_COUNT && data.docs_url && (
-                      <li className="text-right text-xs text-gray-600">
-                        + {r.videos.length - VIDEO_PREVIEW_COUNT} more ·{" "}
-                        <a
-                          href={`${data.docs_url}?report=${r.report_id}`}
-                          className="text-blue-600 hover:underline"
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={`/api/launch/${r.report_id}?source=catalog`}
+                  className="text-base font-semibold text-blue-700 hover:underline"
+                >
+                  {r.report_name}
+                </a>
+                <span className="h-4 w-px flex-shrink-0 bg-gray-300" aria-hidden="true" />
+                <CertBadge status={r.certification_status} variant="light" />
+                {r.lineage.length > 0 && (
+                  <>
+                    <span className="h-4 w-px flex-shrink-0 bg-gray-300" aria-hidden="true" />
+                    <div className="flex flex-wrap items-center gap-1">
+                      {r.lineage.map((l) => (
+                        <span
+                          key={l.name}
+                          className="rounded bg-gray-200 px-2 py-0.5 text-[11px] text-gray-700"
                         >
-                          see all in Docs →
-                        </a>
-                      </li>
-                    )}
-                  </ul>
+                          {l.name}
+                        </span>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <div className="ml-auto flex items-center gap-4">
+                  <DocumentIcon reportId={r.report_id} />
+                  <RefreshStatus status={r.last_refresh_status} at={r.last_refresh_at} />
                 </div>
               </div>
+              {r.summary && (
+                <div className="mt-1 text-sm text-gray-600">{r.summary}</div>
+              )}
             </li>
           );
         })}
@@ -185,7 +134,7 @@ function RefreshStatus({ status, at }: { status: string; at: string | null }) {
   const ok = status === "Completed";
   return (
     <span className={`text-xs ${ok ? "text-green-700" : "text-red-700"}`}>
-      ● {ok ? "refresh OK" : "FAILED"}
+      ● {ok ? "Report Refreshed" : "FAILED"}
       {at && ` · ${new Date(at).toLocaleString()}`}
     </span>
   );

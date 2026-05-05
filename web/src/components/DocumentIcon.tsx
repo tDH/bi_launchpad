@@ -13,7 +13,7 @@ export default function DocumentIcon({ reportId }: Props) {
       to={`/docs?report=${reportId}`}
       title="View documents for this report"
       aria-label="View documents for this report"
-      className="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center
+      className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center
                  rounded text-gray-500 transition hover:bg-gray-100 hover:text-blue-700"
     >
       <svg
@@ -24,7 +24,7 @@ export default function DocumentIcon({ reportId }: Props) {
         strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="h-4 w-4"
+        className="h-5 w-5"
       >
         <path d="M9 4h7l4 4v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
         <path d="M5 8v12a2 2 0 0 0 2 2h10" opacity="0.5" />

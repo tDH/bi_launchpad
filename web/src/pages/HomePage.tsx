@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
 import MarqueeBanner from "../components/MarqueeBanner";
+import { FEATURES } from "../features";
 interface CatalogReport {
   report_id: string;
   report_name: string;
@@ -88,11 +89,13 @@ function MdpStatusPanel() {
   );
 }
 
-const SECTIONS = [
-  { path: "/blog",        icon: "📰", title: "Blog",             desc: "Latest updates and articles" },
-  { path: "/about",       icon: "🔗", title: "MDP Lineage",      desc: "Data lineage and source mapping" },
-  { path: "/docs",        icon: "📚", title: "Document Catalog", desc: "Guides and reference material" },
-  { path: "/repair",      icon: "🔧", title: "Repair",           desc: "Reports in for a refurb" },
+type Section = { path: string; icon: string; title: string; desc: string };
+
+const SECTIONS: Section[] = [
+  ...(FEATURES.blog       ? [{ path: "/blog",  icon: "📰", title: "Blog",        desc: "Latest updates and articles" }] : []),
+  ...(FEATURES.mdpLineage ? [{ path: "/about", icon: "🔗", title: "MDP Lineage", desc: "Data lineage and source mapping" }] : []),
+  { path: "/docs",   icon: "📚", title: "Document Catalog", desc: "Guides and reference material" },
+  { path: "/repair", icon: "🔧", title: "Repair",           desc: "Reports in for a refurb" },
 ];
 
 export default function HomePage() {

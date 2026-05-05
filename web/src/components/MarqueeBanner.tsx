@@ -1,11 +1,11 @@
 import { useState } from "react";
+import { FEATURES } from "../features";
 
-const MESSAGES = [
+const BASE_MESSAGES = [
   "🟠 Welcome to ABI Launchpad — your central hub for Power BI reports",
   "📋 Browse the report catalog and launch directly from any domain page",
   "🔧 Reports under maintenance are listed in the Repair section",
   "📚 Training videos are available on each domain page",
-  "🔗 Explore MDP Lineage to understand what data powers each report",
   "📊 Use the top 10 bar to jump straight back to your most-used reports",
   "✅ Look out for MDP Data Certified badges — these reports meet our quality standards",
   "🏷️ Domain pages show refresh status so you always know how fresh your data is",
@@ -25,10 +25,15 @@ const MESSAGES = [
   "🗂️ Reports are grouped by domain — browse by area or search across the full catalog",
   "🔔 Check the MDP Status panel for live platform health before running critical reports",
   "🏆 Your top 10 most-launched reports are shown at the top for quick access",
-  "🤝 Need help? Reach out to the BI team or visit the Blog for the latest updates",
   "🧪 Unknown certification means the report hasn't been reviewed yet — use with care",
   "📦 New reports are added to the catalog as domains onboard onto ABI Launchpad",
   "🔐 ABI Launchpad uses your existing Aggreko login — no separate sign-in required",
+];
+
+const MESSAGES = [
+  ...BASE_MESSAGES,
+  ...(FEATURES.mdpLineage ? ["🔗 Explore MDP Lineage to understand what data powers each report"] : []),
+  ...(FEATURES.blog ? ["🤝 Need help? Reach out to the BI team or visit the Blog for the latest updates"] : []),
 ];
 
 export default function MarqueeBanner() {

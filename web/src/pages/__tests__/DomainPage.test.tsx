@@ -92,11 +92,11 @@ describe("DomainPage", () => {
     expect(screen.getByText("ERP")).toBeInTheDocument();
   });
 
-  it("renders top 5 videos only; 6th is hidden", async () => {
+  it("does not render the training-videos block", async () => {
     renderPage();
-    await screen.findByText("▶ Intro");
-    expect(screen.getByText("▶ V5")).toBeInTheDocument();
-    expect(screen.queryByText("▶ Extra Video")).not.toBeInTheDocument();
+    await screen.findByText("Pipeline Report");
+    expect(screen.queryByText(/training videos/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("▶ Intro")).not.toBeInTheDocument();
   });
 
   it("highlighted row has data-highlighted=true when ?from matches", async () => {

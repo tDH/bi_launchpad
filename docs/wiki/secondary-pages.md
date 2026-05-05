@@ -10,12 +10,14 @@ These pages have working routes and stub components. They appear as sidebar sect
 
 | Page | Route | Sidebar title | Status |
 |---|---|---|---|
-| **Blog** | `/blog` | Blog | Deferred |
-| **MDP Lineage** | `/about` | MDP Lineage | Deferred |
+| **Blog** | `/blog` | Blog | Deferred — flagged off (`FEATURES.blog` in `web/src/features.ts`) |
+| **MDP Lineage** | `/about` | MDP Lineage | Deferred — flagged off (`FEATURES.mdpLineage` in `web/src/features.ts`) |
 | **Document Catalog** | `/docs` | Document Catalog | [Shipped — see `document-catalog.md`](document-catalog.md) |
 | **Repair** | `/repair` | Repair | Deferred |
 
 > Note: the route `/about` intentionally retains its original path while the sidebar label has been updated to "MDP Lineage". The route can be renamed when the page is built out.
+
+> Blog and MDP Lineage are gated behind boolean flags in `web/src/features.ts`. While their flag is `false`, the route does not register, the sidebar card is hidden, and the marquee announcement message about that feature is dropped. Flip the flag to `true` to restore all three surfaces in one edit.
 
 ## Page intentions
 

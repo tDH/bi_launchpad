@@ -5,6 +5,7 @@ import HomePage from "./pages/HomePage";
 import DomainPage from "./pages/DomainPage";
 import DocumentCatalogPage from "./pages/DocumentCatalogPage";
 import StubPage from "./pages/StubPage";
+import { FEATURES } from "./features";
 
 export default function App() {
   const { data: _user, redirectToLogin, isLoading } = useCurrentUser();
@@ -24,8 +25,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/domain/:workspaceId" element={<DomainPage />} />
-          <Route path="/blog" element={<StubPage title="Blog" />} />
-          <Route path="/about" element={<StubPage title="MDP Lineage" />} />
+          {FEATURES.blog && <Route path="/blog" element={<StubPage title="Blog" />} />}
+          {FEATURES.mdpLineage && <Route path="/about" element={<StubPage title="MDP Lineage" />} />}
           <Route path="/docs" element={<DocumentCatalogPage />} />
           <Route path="/repair" element={<StubPage title="Repair" />} />
         </Routes>

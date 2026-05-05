@@ -1,33 +1,37 @@
 # Domain page
 
-**Purpose:** the per-workspace entry point. Surfaces certification status, refresh status, lineage, and training videos before launching the user into Power BI.
-**Status:** shipped (iter 1, cert badge added iter 2 session).
-**Last reviewed:** 2026-04-28.
+**Purpose:** the per-workspace entry point. Surfaces certification status, lineage, document deep-link, and refresh status before launching the user into Power BI.
+**Status:** shipped (iter 1, cert badge added iter 2, row redesigned iter 3 — videos block removed, doc icon promoted to right-aligned).
+**Last reviewed:** 2026-04-29.
 
 One domain page = one Fabric workspace. URL: `/domain/<workspace_id>`.
 
 ## Layout
 
-1. **Banner** — full-width image (from `domain_metadata.banner_image_url`) or branded gradient fallback. Workspace name and one-line summary overlaid.
+1. **Banner** — full-width band sized to match the home-page hero (`min-height: 220px`, `px-8 py-10`). Background is the shared image `/img/gen1.jpg` (sourced from `docs/img/gen1.jpg`, copied into `web/public/img/` so Vite serves it). Workspace name and one-line summary are overlaid with a soft `drop-shadow` for legibility. The per-workspace `domain_metadata.banner_image_url` is no longer rendered — gen1.jpg is used for every domain page until per-workspace banners are reintroduced.
 2. **Top action bar** — report count on the left, a single **"Launch App"** button on the right. Deep-links to the published Power BI App home (`catalog_sync.app_url`).
 3. **Per-report rows** — one card per report in the workspace, in a vertical stack.
 
 ## Per-report row anatomy
 
-**Left column (main):**
+Each report renders as a single horizontal flex row, with the per-report summary (if present) wrapping below.
+
+**Left side of the row (in order):**
 
 - **Report name** — *itself* is the launch hyperlink. Clicking calls `GET /api/launch/<report_id>`, which logs the `launch_click` server-side and returns a 302 to `report_url`.
-- **Certification badge** — `<CertBadge status={...} variant="light" />`. Always rendered immediately after the report name, before lineage chips. One of: `MDP Data Certified` (green), `Business Domain User Certified` (blue), `Third Party` (amber), `Unknown` (grey).
-- **Divider** — a thin `1px` vertical line (`h-3.5 w-px bg-gray-300`) separates the cert badge from the lineage chips. Only rendered when there is at least one lineage chip.
-- **Lineage chips** — one chip per `report_lineage` row, ordered by `lineage_sources.display_order`. Text-only chip with a small icon if `icon_url` is set.
-- **Refresh status** — green dot + timestamp if `last_refresh_status = 'Completed'`; red dot + "FAILED" if not.
-- **Short summary** (from `report_metadata.summary`) + a **Documentation →** link (from `report_metadata.documentation_url`; hidden if NULL).
+- **Certification badge** — `<CertBadge status={...} variant="light" />`. Always rendered immediately after the report name. One of: `MDP Data Certified` (green), `Business Domain User Certified` (blue), `Third Party` (amber), `Unknown` (grey).
+- **Source tags (lineage chips)** — one chip per `report_lineage` row, ordered by `lineage_sources.display_order`. Text-only chip with a small icon if `icon_url` is set. Wrapped in their own flex group so the chips wrap together rather than mixing with the right-side controls.
 
-**Right column (~280px):**
+**Right side of the row** (pushed via `ml-auto`, in order from left to right):
 
-- **Training videos** — text list of `report_videos` ordered by `display_order`. Clicking expands an inline SharePoint Stream embed; clicking another collapses the previous one. No thumbnails.
-- Shows top 5. If more exist: `+ N more · see all in Docs →` link (deferred docs page).
-- "No videos yet." if the report has no entries.
+- **Document icon** (`<DocumentIcon />`) — deep-links to `/docs?report=<report_id>`. Sized one tier larger than the cert badge (`h-7 w-7` button, `h-5 w-5` glyph) to read as the primary secondary action on the row.
+- **Refresh status** — far right. Green dot + timestamp if `last_refresh_status = 'Completed'`; red dot + "FAILED" if not.
+
+**Below the row:**
+
+- **Short summary** (from `report_metadata.summary`) — small grey paragraph. Hidden if NULL.
+
+The training videos block and the inline `documentation_url` text link have been removed from this page. `report_videos` and `report_metadata.documentation_url` are still returned by the API and stored in the DB, but neither is currently surfaced on the domain page. Videos will be re-introduced under their own design when the time comes.
 
 ## Certification status values
 
@@ -56,10 +60,10 @@ If the URL carries `?from=<report_id>`:
 ## Data dependencies
 
 - `catalog_sync` — workspace + report listing, refresh fields, app_url, report_url
-- `domain_metadata` — banner, workspace-level summary, base docs_url
+- `domain_metadata` — workspace-level summary, base docs_url. `banner_image_url` is currently ignored by the UI (replaced by `/img/gen1.jpg`) but retained on the schema for future re-use.
 - `report_metadata` — per-report summary, documentation link, **certification_status**
 - `lineage_sources` + `report_lineage` — lineage chips
-- `report_videos` — inline video list
+- `report_videos` — still returned by the API but not surfaced on this page (block removed iter 3)
 
 ## API
 
@@ -72,8 +76,8 @@ If the URL carries `?from=<report_id>`:
 
 ## Open questions
 
-- Inline video player: full-width modal vs right-rail expansion? Defer to style polish.
 - Many lineage chips (5+): wrap or scroll? Defer to style polish.
+- Re-introduction of training videos: own page, modal, or restored as a row sub-block? Defer until videos are re-prioritised.
 
 ## Implementation pointers
 

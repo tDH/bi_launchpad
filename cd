@@ -1,0 +1,5 @@
+      PID    PPID    PGID     WINPID   TTY         UID    STIME COMMAND
+      503     448     503      13452  cons1    1264075 13:55:16 /usr/bin/PS
+      248       1     248      31352  cons0    1264075 13:30:56 /usr/bin/bash
+      448       1     448      14444  cons1    1264075 13:55:09 /usr/bin/bash
+      383     248     383      20236  cons0    1264075 13:45:15 /c/Users/DavidHall/AppData/Roaming/Python/Python312/Scripts/uvicorn

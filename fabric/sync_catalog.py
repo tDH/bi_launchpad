@@ -2,6 +2,8 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
+import fabric_client as _client
+
 
 def build_upsert_rows(
     fabric_response: dict[str, Any],
@@ -10,13 +12,11 @@ def build_upsert_rows(
     now: datetime,
 ) -> list[dict[str, Any]]:
     """Flatten the Fabric REST response into rows ready for `catalog_sync`.
-    Skips unapproved workspaces and workspaces without a published Power BI App."""
+    Skips unapproved workspaces."""
     rows: list[dict[str, Any]] = []
     for ws in fabric_response.get("workspaces", []):
         ws_id = UUID(ws["id"])
         if ws_id not in approved_workspace_ids:
-            continue
-        if not ws.get("app_id") or not ws.get("app_url"):
             continue
         for report in ws.get("reports", []):
             rows.append({
@@ -33,42 +33,115 @@ def build_upsert_rows(
     return rows
 
 
+# Mapping from Power BI refresh status strings to the four-value enum the UI uses.
+_REFRESH_STATUS_MAP: dict[str, str] = {
+    "Completed": "Completed",
+    "Failed": "Failed",
+    "Disabled": "Unknown",
+    "Unknown": "Unknown",
+}
+
+
 def fetch_fabric_catalog(access_token: str) -> dict[str, Any]:
-    """Live call to the Fabric REST API. Stub the actual endpoint paths to your tenant.
+    """Live call to the Fabric REST and Power BI REST APIs.
 
-    The minimum needed:
-      - GET /v1/workspaces
-      - GET /v1/workspaces/{id}/items?type=Report
-      - GET /v1/workspaces/{id}/apps
-      - For each report: most recent refresh status
+    Returns the bag-of-workspaces shape consumed by `build_upsert_rows`:
 
-    Returns the bag-of-workspaces shape consumed by `build_upsert_rows`.
+        {
+          "workspaces": [
+            {
+              "id": "<uuid>",
+              "name": "<workspace name>",
+              "app_id": "<app id or None>",
+              "app_url": "<app home URL or None>",
+              "reports": [
+                {
+                  "id": "<report id>",
+                  "name": "<report name>",
+                  "report_url": "<direct report URL>",
+                  "last_refresh_at": "<ISO8601 or None>",
+                  "last_refresh_status": "Completed|Failed|Unknown",
+                },
+                ...
+              ],
+            },
+            ...
+          ]
+        }
     """
-    raise NotImplementedError(
-        "Fill in once you have a confirmed list of Fabric REST endpoints for your tenant. "
-        "Until then, run sync end-to-end against a hand-crafted JSON fixture."
-    )
+    raw_workspaces = _client.list_workspaces(access_token)
+    workspaces: list[dict[str, Any]] = []
+
+    for ws in raw_workspaces:
+        workspace_id: str = ws["id"]
+
+        app_url: str = _client.get_workspace_app_url(workspace_id)
+
+        raw_reports = _client.list_reports(access_token, workspace_id)
+        reports: list[dict[str, Any]] = []
+
+        for rpt in raw_reports:
+            report_id: str = rpt["id"]
+            dataset_id: str | None = rpt.get("datasetId")
+
+            last_refresh_at: str | None = None
+            last_refresh_status: str = "Unknown"
+
+            if dataset_id:
+                refresh = _client.get_latest_refresh(access_token, workspace_id, dataset_id)
+                if refresh:
+                    last_refresh_at = refresh.get("endTime")
+                    raw_status: str = refresh.get("status", "Unknown")
+                    last_refresh_status = _REFRESH_STATUS_MAP.get(raw_status, "Unknown")
+
+            # The Power BI REST report object exposes a webUrl field.
+            report_url: str = rpt.get("webUrl", "")
+
+            reports.append({
+                "id": report_id,
+                "name": rpt["displayName"],
+                "report_url": report_url,
+                "last_refresh_at": last_refresh_at,
+                "last_refresh_status": last_refresh_status,
+            })
+
+        workspaces.append({
+            "id": workspace_id,
+            "name": ws.get("displayName", ""),
+            "app_url": app_url,
+            "reports": reports,
+        })
+
+    return {"workspaces": workspaces}
 
 
 def upsert_catalog_sync(rows: list[dict[str, Any]], conn_str: str) -> None:
-    """Replace-all strategy: simplest correct nightly behaviour."""
+    """Replace-all strategy: simplest correct nightly behaviour.
+
+    DELETE and INSERT run inside a single explicit transaction so a partial
+    failure (e.g. mid-executemany network drop) does not leave an empty catalog.
+    """
     import pyodbc  # type: ignore[import]
 
-    with pyodbc.connect(conn_str) as cn:
+    with pyodbc.connect(conn_str, autocommit=False) as cn:
         cur = cn.cursor()
-        cur.execute("DELETE FROM catalog_sync;")
-        cur.executemany(
-            """INSERT INTO catalog_sync
-               (report_id, workspace_id, workspace_name, app_url, report_name, report_url,
-                last_refresh_at, last_refresh_status, synced_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            [
-                (
-                    r["report_id"], r["workspace_id"], r["workspace_name"], r["app_url"],
-                    r["report_name"], r["report_url"], r["last_refresh_at"],
-                    r["last_refresh_status"], r["synced_at"],
-                )
-                for r in rows
-            ],
-        )
-        cn.commit()
+        try:
+            cur.execute("DELETE FROM catalog_sync;")
+            cur.executemany(
+                """INSERT INTO catalog_sync
+                   (report_id, workspace_id, workspace_name, app_url, report_name, report_url,
+                    last_refresh_at, last_refresh_status, synced_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                [
+                    (
+                        r["report_id"], r["workspace_id"], r["workspace_name"], r["app_url"],
+                        r["report_name"], r["report_url"], r["last_refresh_at"],
+                        r["last_refresh_status"], r["synced_at"],
+                    )
+                    for r in rows
+                ],
+            )
+            cn.commit()
+        except Exception:
+            cn.rollback()
+            raise

@@ -11,6 +11,42 @@
 - An `.env` file in `api/` populated from the required fields in [`api/src/abi_launchpad/settings.py`](../../api/src/abi_launchpad/settings.py) (Entra app, Fabric SQL conn, etc.)
 - Local SQLite is used for tests; prod uses the Fabric SQL endpoint
 
+### Connecting to Fabric SQL (prod / staging)
+
+The `FABRIC_SQL_CONN` env var must be a SQLAlchemy URL — **not** a raw ODBC string.
+
+**Interactive (developer login, browser prompt):**
+```
+mssql+aioodbc://@<server>.datawarehouse.fabric.microsoft.com/<database>?driver=ODBC+Driver+18+for+SQL+Server&authentication=ActiveDirectoryInteractive
+```
+
+**Headless / service principal (app service, CI):**
+```
+mssql+aioodbc://@<server>.datawarehouse.fabric.microsoft.com/<database>?driver=ODBC+Driver+18+for+SQL+Server&authentication=ActiveDirectoryServicePrincipal&UID=<client_id>&PWD=<client_secret>
+```
+
+ODBC Driver 18 is required. Install it for your OS before connecting:
+- **Windows:** [Download the MSI from Microsoft](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server)
+- **macOS:** `brew tap microsoft/mssql-release && brew install msodbcsql18`
+- **Linux (Ubuntu/Debian):** follow [Microsoft's apt repo instructions](https://learn.microsoft.com/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server)
+
+Verify the driver is visible after install:
+```bash
+odbcinst -q -d -n "ODBC Driver 18 for SQL Server"
+```
+
+### Additional env vars for Fabric sync verification
+
+These are only needed when running the Fabric sync smoke test or the `fabric_probe` endpoint:
+
+| Variable | Purpose |
+|---|---|
+| `FABRIC_TENANT_ID` | Entra tenant ID (same value as `TENANT_ID` in most setups) |
+| `FABRIC_CLIENT_ID` | App registration client ID for the nightly sync service principal |
+| `FABRIC_CLIENT_SECRET` | Client secret for the above |
+| `FABRIC_APPROVED_WORKSPACE_IDS` | Comma-separated workspace GUIDs for the smoke test |
+| `ENABLE_FABRIC_PROBE` | Set to `true` to expose `GET /api/fabric/whoami` (default `false`) |
+
 ## First run
 
 ```bash

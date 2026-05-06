@@ -23,7 +23,7 @@ async def launch_report(
     stmt = (
         select(CatalogSync)
         .join(DomainMetadata, DomainMetadata.workspace_id == CatalogSync.workspace_id)
-        .where(CatalogSync.report_id == report_id, DomainMetadata.approved.is_(True))
+        .where(CatalogSync.report_id == report_id, DomainMetadata.approved == True)
     )
     report = (await session.execute(stmt)).scalar_one_or_none()
     if report is None:

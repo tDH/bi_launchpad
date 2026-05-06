@@ -4,7 +4,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from abi_launchpad.auth.entra import build_msal_app, fabric_scopes
+from abi_launchpad.auth.entra import build_msal_app, fabric_scopes, login_scopes
 from abi_launchpad.auth.session import clear_current_user, set_current_user
 from abi_launchpad.settings import Settings, get_settings
 
@@ -18,7 +18,7 @@ def login(request: Request, settings: Settings = Depends(get_settings)) -> Redir
 
     app_msal = build_msal_app(settings)
     auth_url = app_msal.get_authorization_request_url(
-        scopes=fabric_scopes(),
+        scopes=login_scopes(),
         redirect_uri=settings.redirect_uri,
         state=state,
     )
@@ -39,7 +39,7 @@ def callback(
     app_msal = build_msal_app(settings)
     result: dict[str, Any] = app_msal.acquire_token_by_authorization_code(
         code=code,
-        scopes=fabric_scopes(),
+        scopes=login_scopes(),
         redirect_uri=settings.redirect_uri,
     )
     if "id_token_claims" not in result:

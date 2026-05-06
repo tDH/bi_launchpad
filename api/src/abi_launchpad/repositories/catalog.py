@@ -8,7 +8,7 @@ async def list_approved_reports(session: AsyncSession) -> list[CatalogSync]:
     stmt = (
         select(CatalogSync)
         .join(DomainMetadata, DomainMetadata.workspace_id == CatalogSync.workspace_id)
-        .where(DomainMetadata.approved.is_(True))
+        .where(DomainMetadata.approved == True)
         .order_by(CatalogSync.workspace_name, CatalogSync.report_name)
     )
     return list((await session.execute(stmt)).scalars().all())

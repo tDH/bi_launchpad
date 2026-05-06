@@ -14,7 +14,7 @@ async def list_documents(
         select(ReportDocument, CatalogSync)
         .join(CatalogSync, CatalogSync.report_id == ReportDocument.report_id)
         .join(DomainMetadata, DomainMetadata.workspace_id == CatalogSync.workspace_id)
-        .where(DomainMetadata.approved.is_(True))
+        .where(DomainMetadata.approved == True)
         .order_by(ReportDocument.modified_at.desc())
     )
     if report_id is not None:

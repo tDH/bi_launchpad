@@ -1,11 +1,18 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+_ENV_FILE = Path(__file__).parent.parent.parent.parent / ".env"
+
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    model_config = SettingsConfigDict(
+        env_file=str(_ENV_FILE),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
     tenant_id: str
     client_id: str
@@ -34,6 +41,9 @@ class Settings(BaseSettings):
     # Dev-only: set both to bypass Entra auth (never set in prod)
     dev_auto_login_email: str | None = None
     dev_auto_login_name: str | None = None
+
+    # Feature flags
+    enable_fabric_probe: bool = False
 
 
 @lru_cache(maxsize=1)

@@ -21,6 +21,8 @@ dist/
 # Env
 .env
 .env.local
+# One-time seed data files (contain app/workspace IDs)
+api/scripts/seed_app_list.json
 
 # Local database
 *.db

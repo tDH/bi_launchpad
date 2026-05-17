@@ -74,7 +74,6 @@ def test_fetch_fabric_catalog_end_to_end():
             {
                 "id": _RPT_ID,
                 "displayName": "P&L Report",
-                "webUrl": "https://app.powerbi.com/finance/pl",
                 "datasetId": _DS_ID,
             }
         ]})
@@ -93,6 +92,7 @@ def test_fetch_fabric_catalog_end_to_end():
     ws = catalog["workspaces"][0]
     assert ws["id"] == _WS_ID
     assert ws["name"] == "Finance"
+    # No app_id: falls back to workspace list URL
     assert ws["app_url"] == f"https://app.powerbi.com/groups/{_WS_ID}/list"
     assert len(ws["reports"]) == 1
 
@@ -101,6 +101,8 @@ def test_fetch_fabric_catalog_end_to_end():
     assert rpt["name"] == "P&L Report"
     assert rpt["last_refresh_status"] == "Completed"
     assert rpt["last_refresh_at"] == "2026-05-01T06:00:00Z"
+    # No app_id: report_url is constructed from workspace + report IDs
+    assert rpt["report_url"] == f"https://app.powerbi.com/groups/{_WS_ID}/reports/{_RPT_ID}"
 
 
 @respx.mock
@@ -129,7 +131,7 @@ def test_fetch_fabric_catalog_unknown_refresh_status():
     )
     respx.get(f"{fc._FABRIC_BASE}/workspaces/{_WS_ID}/items").mock(
         return_value=httpx.Response(200, json={"value": [
-            {"id": _RPT_ID, "displayName": "Ops Dash", "webUrl": "x", "datasetId": _DS_ID}
+            {"id": _RPT_ID, "displayName": "Ops Dash", "datasetId": _DS_ID}
         ]})
     )
     respx.get(f"{fc._PBI_BASE}/groups/{_WS_ID}/datasets/{_DS_ID}/refreshes").mock(
@@ -139,3 +141,30 @@ def test_fetch_fabric_catalog_unknown_refresh_status():
     )
     catalog = fetch_fabric_catalog(_TOKEN)
     assert catalog["workspaces"][0]["reports"][0]["last_refresh_status"] == "Unknown"
+
+
+_APP_ID = "52839a2b-dbb6-42a8-a403-c66594510c6c"
+
+
+@respx.mock
+def test_fetch_fabric_catalog_with_app_ids_builds_app_deep_links():
+    """When app_ids are supplied, app_url and report_url use the app deep-link."""
+    respx.get(f"{fc._FABRIC_BASE}/workspaces").mock(
+        return_value=httpx.Response(200, json={"value": [
+            {"id": _WS_ID, "displayName": "Finance"},
+        ]})
+    )
+    respx.get(f"{fc._FABRIC_BASE}/workspaces/{_WS_ID}/items").mock(
+        return_value=httpx.Response(200, json={"value": [
+            {"id": _RPT_ID, "displayName": "P&L", "datasetId": None}
+        ]})
+    )
+
+    catalog = fetch_fabric_catalog(_TOKEN, app_ids={_WS_ID.lower(): _APP_ID})
+
+    ws = catalog["workspaces"][0]
+    assert ws["app_url"] == f"https://app.powerbi.com/groups/me/apps/{_APP_ID}"
+    rpt = ws["reports"][0]
+    assert rpt["report_url"] == (
+        f"https://app.powerbi.com/groups/me/apps/{_APP_ID}/reports/{_RPT_ID}"
+    )

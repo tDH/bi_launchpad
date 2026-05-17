@@ -42,8 +42,15 @@ _REFRESH_STATUS_MAP: dict[str, str] = {
 }
 
 
-def fetch_fabric_catalog(access_token: str) -> dict[str, Any]:
+def fetch_fabric_catalog(
+    access_token: str,
+    app_ids: dict[str, str] | None = None,
+) -> dict[str, Any]:
     """Live call to the Fabric REST and Power BI REST APIs.
+
+    app_ids: optional mapping of workspace_id (lowercase UUID string) → Power BI
+    App ID.  When provided, app_url and report_url are built as app deep-links.
+    Obtain this mapping by calling load_app_ids() before this function.
 
     Returns the bag-of-workspaces shape consumed by `build_upsert_rows`:
 
@@ -52,13 +59,12 @@ def fetch_fabric_catalog(access_token: str) -> dict[str, Any]:
             {
               "id": "<uuid>",
               "name": "<workspace name>",
-              "app_id": "<app id or None>",
-              "app_url": "<app home URL or None>",
+              "app_url": "<app home URL>",
               "reports": [
                 {
                   "id": "<report id>",
                   "name": "<report name>",
-                  "report_url": "<direct report URL>",
+                  "report_url": "<report URL>",
                   "last_refresh_at": "<ISO8601 or None>",
                   "last_refresh_status": "Completed|Failed|Unknown",
                 },
@@ -69,13 +75,15 @@ def fetch_fabric_catalog(access_token: str) -> dict[str, Any]:
           ]
         }
     """
+    _app_ids: dict[str, str] = app_ids or {}
     raw_workspaces = _client.list_workspaces(access_token)
     workspaces: list[dict[str, Any]] = []
 
     for ws in raw_workspaces:
         workspace_id: str = ws["id"]
+        app_id: str | None = _app_ids.get(workspace_id.lower())
 
-        app_url: str = _client.get_workspace_app_url(workspace_id)
+        app_url: str = _client.build_app_url(workspace_id, app_id)
 
         raw_reports = _client.list_reports(access_token, workspace_id)
         reports: list[dict[str, Any]] = []
@@ -94,8 +102,8 @@ def fetch_fabric_catalog(access_token: str) -> dict[str, Any]:
                     raw_status: str = refresh.get("status", "Unknown")
                     last_refresh_status = _REFRESH_STATUS_MAP.get(raw_status, "Unknown")
 
-            # The Power BI REST report object exposes a webUrl field.
-            report_url: str = rpt.get("webUrl", "")
+            # Fabric REST items API does not expose webUrl — construct from IDs.
+            report_url: str = _client.build_report_url(workspace_id, report_id, app_id)
 
             reports.append({
                 "id": report_id,
@@ -113,6 +121,27 @@ def fetch_fabric_catalog(access_token: str) -> dict[str, Any]:
         })
 
     return {"workspaces": workspaces}
+
+
+def load_app_ids(conn_str: str) -> dict[str, str]:
+    """Read workspace_id → app_id mappings from domain_metadata.
+
+    Returns only rows where app_id is non-NULL.
+    conn_str must be a plain pyodbc connection string (not a SQLAlchemy URL).
+    Call this before fetch_fabric_catalog and pass the result as app_ids.
+    """
+    import pyodbc  # type: ignore[import]
+
+    result: dict[str, str] = {}
+    with pyodbc.connect(conn_str, autocommit=True) as cn:
+        cur = cn.cursor()
+        cur.execute(
+            "SELECT workspace_id, app_id FROM domain_metadata WHERE app_id IS NOT NULL"
+        )
+        for row in cur.fetchall():
+            ws_id = str(row[0]).lower().strip("{}")
+            result[ws_id] = str(row[1])
+    return result
 
 
 def upsert_catalog_sync(rows: list[dict[str, Any]], conn_str: str) -> None:

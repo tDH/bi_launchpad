@@ -106,12 +106,27 @@ def test_429_no_second_retry(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# get_workspace_app_url
+# build_app_url / build_report_url
 # ---------------------------------------------------------------------------
 
-def test_get_workspace_app_url_returns_deterministic_url():
-    url = fc.get_workspace_app_url("ws-uuid-123")
-    assert url == "https://app.powerbi.com/groups/ws-uuid-123/list"
+def test_build_app_url_with_app_id():
+    url = fc.build_app_url("ws-uuid-123", "app-id-456")
+    assert url == "https://app.powerbi.com/groups/me/apps/app-id-456"
+
+
+def test_build_app_url_without_app_id_falls_back():
+    assert fc.build_app_url("ws-uuid-123") == "https://app.powerbi.com/groups/ws-uuid-123/list"
+    assert fc.build_app_url("ws-uuid-123", None) == "https://app.powerbi.com/groups/ws-uuid-123/list"
+
+
+def test_build_report_url_with_app_id():
+    url = fc.build_report_url("ws-uuid-123", "rpt-789", "app-id-456")
+    assert url == "https://app.powerbi.com/groups/me/apps/app-id-456/reports/rpt-789"
+
+
+def test_build_report_url_without_app_id_falls_back():
+    url = fc.build_report_url("ws-uuid-123", "rpt-789")
+    assert url == "https://app.powerbi.com/groups/ws-uuid-123/reports/rpt-789"
 
 
 # ---------------------------------------------------------------------------

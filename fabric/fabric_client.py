@@ -62,13 +62,28 @@ def list_reports(token: str, workspace_id: str) -> list[dict[str, Any]]:
     return reports
 
 
-def get_workspace_app_url(workspace_id: str) -> str:
+def build_app_url(workspace_id: str, app_id: str | None = None) -> str:
     """Return the Power BI App home URL for a workspace.
 
-    Power BI app URLs are deterministic — no API call required.
-    The URL opens the published app for the workspace directly.
+    If app_id is provided, uses the /groups/me/apps/{app_id} pattern which
+    Power BI resolves correctly regardless of the underlying workspace ID.
+    Falls back to the workspace list page when app_id is not yet known.
     """
+    if app_id:
+        return f"https://app.powerbi.com/groups/me/apps/{app_id}"
     return f"https://app.powerbi.com/groups/{workspace_id}/list"
+
+
+def build_report_url(workspace_id: str, report_id: str, app_id: str | None = None) -> str:
+    """Return the direct URL for a specific report.
+
+    If app_id is provided, links through the published app using the
+    /groups/me/apps/{app_id}/reports/{report_id} pattern.
+    Falls back to the direct workspace report URL when app_id is not known.
+    """
+    if app_id:
+        return f"https://app.powerbi.com/groups/me/apps/{app_id}/reports/{report_id}"
+    return f"https://app.powerbi.com/groups/{workspace_id}/reports/{report_id}"
 
 
 def get_latest_refresh(

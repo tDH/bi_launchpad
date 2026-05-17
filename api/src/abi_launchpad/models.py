@@ -34,6 +34,7 @@ class DomainMetadata(Base):
     banner_image_url: Mapped[str | None] = mapped_column(String(1024))
     docs_url: Mapped[str | None] = mapped_column(String(1024))
     sharepoint_folder_id: Mapped[str | None] = mapped_column(String(255))
+    app_id: Mapped[str | None] = mapped_column(String(255))
 
 
 class ReportMetadata(Base):
@@ -50,6 +51,7 @@ class ReportMetadata(Base):
 
 class LineageSource(Base):
     __tablename__ = "lineage_sources"
+    __table_args__ = {"implicit_returning": False}
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(64), unique=True)
@@ -72,6 +74,7 @@ class ReportLineage(Base):
 
 class ReportVideo(Base):
     __tablename__ = "report_videos"
+    __table_args__ = {"implicit_returning": False}
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     report_id: Mapped[UUID] = mapped_column(ForeignKey("catalog_sync.report_id"))
@@ -100,6 +103,7 @@ class ReportDocument(Base):
 
 class LogEventDaily(Base):
     __tablename__ = "log_events_daily"
+    __table_args__ = {"implicit_returning": False}
 
     event_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     event_at: Mapped[datetime] = mapped_column(DateTime, index=True)
@@ -113,6 +117,7 @@ class LogEventDaily(Base):
 
 class MdpStatusLog(Base):
     __tablename__ = "mdp_status_log"
+    __table_args__ = {"implicit_returning": False}
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     session_name: Mapped[str] = mapped_column(String(255))

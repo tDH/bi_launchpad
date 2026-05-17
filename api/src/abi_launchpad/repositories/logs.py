@@ -1,10 +1,45 @@
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from abi_launchpad.models import LogEventDaily
+
+
+async def insert_log_event(
+    session: AsyncSession,
+    *,
+    event_at: datetime,
+    event_type: str,
+    user_email: str,
+    user_display_name: str,
+    workspace_id: UUID | None,
+    report_id: UUID | None,
+    source_page: str | None,
+) -> None:
+    """Insert a log event using raw SQL.
+
+    Fabric SQL Warehouse does not support OUTPUT INSERTED or scope_identity(),
+    so ORM-level session.add() fails on INSERT into IDENTITY tables.
+    Raw text() INSERT avoids fetching the generated key entirely.
+    """
+    await session.execute(
+        text(
+            "INSERT INTO log_events_daily "
+            "(event_at, event_type, user_email, user_display_name, workspace_id, report_id, source_page) "
+            "VALUES (:event_at, :event_type, :user_email, :user_display_name, :workspace_id, :report_id, :source_page)"
+        ),
+        {
+            "event_at": event_at,
+            "event_type": event_type,
+            "user_email": user_email,
+            "user_display_name": user_display_name,
+            "workspace_id": str(workspace_id) if workspace_id else None,
+            "report_id": str(report_id) if report_id else None,
+            "source_page": source_page,
+        },
+    )
 
 
 async def top_reports_for_user(

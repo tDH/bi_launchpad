@@ -11,8 +11,6 @@ interface Report {
   report_id: string;
   report_name: string;
   report_url: string;
-  last_refresh_at: string | null;
-  last_refresh_status: string;
   summary: string | null;
   documentation_url: string | null;
   certification_status: string | null;
@@ -116,7 +114,6 @@ export default function DomainPage() {
                 )}
                 <div className="ml-auto flex items-center gap-4">
                   <DocumentIcon reportId={r.report_id} />
-                  <RefreshStatus status={r.last_refresh_status} at={r.last_refresh_at} />
                 </div>
               </div>
               {r.summary && (
@@ -130,12 +127,4 @@ export default function DomainPage() {
   );
 }
 
-function RefreshStatus({ status, at }: { status: string; at: string | null }) {
-  const ok = status === "Completed";
-  return (
-    <span className={`text-xs ${ok ? "text-green-700" : "text-red-700"}`}>
-      ● {ok ? "Report Refreshed" : "FAILED"}
-      {at && ` · ${new Date(at).toLocaleString()}`}
-    </span>
-  );
-}
+

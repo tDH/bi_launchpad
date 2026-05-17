@@ -19,8 +19,7 @@ The user never logs into Power BI directly. Launchpad handles auth via Entra ID 
 | Frontend | React 18 + Vite + TypeScript + Tailwind CSS v3 |
 | Backend | FastAPI + SQLAlchemy 2 (async) + Alembic |
 | Auth | Entra ID SSO — BFF pattern (HttpOnly cookie, no tokens in JS) |
-| Database (prod) | Microsoft Fabric SQL / Lakehouse |
-| Database (dev) | SQLite (`api/dev.db`) via `aiosqlite` |
+| Database | Microsoft Fabric SQL / Lakehouse (both dev and prod) |
 | Data sync | Python notebook in Fabric (nightly, writes `catalog_sync`) |
 | Styling | Dark mode, Tailwind slate palette, orange brand accent (`orange-500/600`) |
 
@@ -64,8 +63,8 @@ bi_launchpad/
 cd api
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-alembic upgrade head            # creates dev.db with all tables
-python scripts/seed_dev_db.py   # seeds sample data
+# Ensure root .env has FABRIC_SQL_CONN set, then:
+alembic upgrade head            # applies all migrations to Fabric SQL
 
 # Frontend
 cd web
@@ -88,7 +87,7 @@ API docs: `http://localhost:8000/docs`
 
 ### Dev auth bypass
 
-No Entra SSO needed locally. Set in `api/.env`:
+No Entra SSO needed locally. Set in the root `.env`:
 
 ```
 DEV_AUTO_LOGIN_EMAIL=dev@abilaunchpad.local
@@ -113,7 +112,7 @@ npm test -- --run            # one-shot
 npm test                     # watch mode
 ```
 
-Backend tests use an in-memory SQLite DB spun up per session. Dev auth bypass is always suppressed in the test `conftest.py`.
+Backend tests use an in-memory SQLite DB spun up per session (fast, no credentials needed). The running app always connects to Fabric SQL via `FABRIC_SQL_CONN`. Dev auth bypass is always suppressed in the test `conftest.py`.
 
 ---
 
